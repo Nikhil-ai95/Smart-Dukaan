@@ -1,0 +1,743 @@
+[
+  {
+    "id": 0,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "Problem 2: Shopkeepers writing loan details manually\n\nYour observation:\n\n“Indian shopkeepers write small loans in notebooks. I’ll make an app that gives reminders.”\n\n💡 Tech Idea: Smart Dukaan App (Digital Loan Reminder for Shopkeepers)\n\nGoal: Replace the old notebook system with an easy, offline-friendly digital ledger.\n\nFeatures:\n\n👨‍💼 Add customer name + item + amount\n\n⏰ Auto-reminder (SMS or WhatsApp) when payment date comes\n\n💬 “Paid” button to update instantly\n\n📈 Daily/Monthly report for shopkeeper\n\n☁️ Optional cloud backup (for safety)\n\nTech Stack:\n\nFrontend: Flutter or React Native (for Android app)\n\nBackend: Firebase (real-time database)\n\nNotifications: Twilio / WhatsApp API / Android notifications\n\nOffline mode: Local storage (SQLite)\n\nImpact: Helps small shopkeepers manage credit easily and avoid confusion or loss.\n",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406191,
+      "nanos": 821000000
+    }
+  },
+  {
+    "id": 1,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Defining App Scope**\n\nOkay, I'm currently focusing on defining the scope for this \"Smart Dukaan App.\" My main focus is on the core features: adding customer loans with details, automated reminders (simulated), marking payments, and generating reports. Offline functionality, utilizing local storage, is a key consideration. I'm prioritizing essential features for this initial phase.\n\n\n**Refining App Architecture**\n\nI'm now diving into the technical details. React 18 with TypeScript is my chosen framework, and I'll use Tailwind CSS for styling. For the \"smart\" features, I'm thinking of using the Gemini API. Offline data will be handled by Local Storage. Recharts is for reports, and Lucide React will provide the necessary icons. I'm structuring the app with clear component breakdown.\n\n\n**Detailing App Functionality**\n\nI'm now detailing the app's internal workings and data flow. I've designed the component structure, including files for reminder generation (using Gemini), reports (Recharts), services (local storage and Gemini integration), and core app functionality with loans stored as an array in `App.tsx`. I've outlined a \"smart entry\" feature parsing voice inputs via Gemini, which I am quite excited about. I am also considering warm colors or professional blue/green.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406191,
+      "nanos": 821000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406200,
+      "nanos": 514000000
+    }
+  },
+  {
+    "id": 2,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "metadata.json",
+          "generationType": 0,
+          "isDone": true,
+          "description": "App metadata and permissions for microphone usage.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\n{\n  \"name\": \"Smart Dukaan Ledger\",\n  \"description\": \"A digital loan reminder and ledger app for shopkeepers to manage customer credit, send reminders, and view business reports.\",\n  \"requestFramePermissions\": [\n    \"microphone\"\n  ]\n}\n"
+            }
+          ]
+        },
+        {
+          "path": "index.html",
+          "generationType": 0,
+          "isDone": true,
+          "description": "HTML entry point with Tailwind CSS support.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Smart Dukaan - Digital Ledger</title>\n    <script src=\"https://cdn.tailwindcss.com\"></script>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n    <style>\n        body { font-family: 'Inter', sans-serif; }\n    </style>\n</head>\n<body class=\"bg-gray-50 text-gray-900\">\n    <div id=\"root\"></div>\n</body>\n</html>\n"
+            }
+          ]
+        },
+        {
+          "path": "index.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "React application root.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React from 'react';\nimport ReactDOM from 'react-dom/client';\nimport App from './App';\n\nconst rootElement = document.getElementById('root');\nif (!rootElement) {\n  throw new Error(\"Could not find root element to mount to\");\n}\n\nconst root = ReactDOM.createRoot(rootElement);\nroot.render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>\n);\n"
+            }
+          ]
+        },
+        {
+          "path": "types.ts",
+          "generationType": 0,
+          "isDone": true,
+          "description": "TypeScript interfaces for the ledger application.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nexport interface LoanEntry {\n  id: string;\n  customerName: string;\n  phoneNumber: string;\n  item: string;\n  amount: number;\n  date: string;\n  dueDate: string;\n  status: 'pending' | 'paid';\n}\n\nexport interface BusinessStats {\n  totalOutstanding: number;\n  totalCollected: number;\n  pendingCount: number;\n  dueTodayCount: number;\n}\n\nexport interface DailyStats {\n  date: string;\n  collected: number;\n  given: number;\n}\n"
+            }
+          ]
+        },
+        {
+          "path": "services/geminiService.ts",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Integration with Gemini for parsing voice input and generating reminders.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport { GoogleGenAI, Type } from \"@google/genai\";\n\nconst ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });\n\nexport const parseVoiceInput = async (transcript: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Parse this shopkeeper's voice note into a structured loan entry. \n    Voice Note: \"${transcript}\"\n    \n    Current Date: ${new Date().toISOString().split('T')[0]}`,\n    config: {\n      responseMimeType: \"application/json\",\n      responseSchema: {\n        type: Type.OBJECT,\n        properties: {\n          customerName: { type: Type.STRING },\n          amount: { type: Type.NUMBER },\n          item: { type: Type.STRING },\n          dueDate: { type: Type.STRING, description: \"YYYY-MM-DD. If not mentioned, assume 7 days from today.\" }\n        },\n        required: [\"customerName\", \"amount\", \"item\"]\n      }\n    }\n  });\n\n  try {\n    return JSON.parse(response.text);\n  } catch (e) {\n    console.error(\"Failed to parse Gemini response\", e);\n    return null;\n  }\n};\n\nexport const generateReminderMessage = async (customer: string, amount: number, item: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Write a very polite, short WhatsApp reminder for an Indian shopkeeper to send to a customer named ${customer}. \n    Details: Item: ${item}, Pending Amount: ₹${amount}. \n    Make it friendly, professional, and slightly bilingual (English/Hindi/Hinglish).`,\n  });\n  return response.text;\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "App.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Main application component managing state and routing.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useEffect, useMemo } from 'react';\nimport { \n  LayoutDashboard, \n  Users, \n  PlusCircle, \n  History, \n  Bell, \n  Search, \n  CheckCircle2, \n  MessageSquare,\n  TrendingUp,\n  CreditCard,\n  Menu,\n  X\n} from 'lucide-react';\nimport { LoanEntry } from './types';\nimport Dashboard from './components/Dashboard';\nimport LoanForm from './components/LoanForm';\nimport CustomerList from './components/CustomerList';\nimport Reports from './components/Reports';\n\nconst STORAGE_KEY = 'smart_dukaan_ledger';\n\nconst App: React.FC = () => {\n  const [loans, setLoans] = useState<LoanEntry[]>([]);\n  const [activeTab, setActiveTab] = useState<'dashboard' | 'customers' | 'add' | 'reports'>('dashboard');\n  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);\n\n  // Load data\n  useEffect(() => {\n    const saved = localStorage.getItem(STORAGE_KEY);\n    if (saved) {\n      setLoans(JSON.parse(saved));\n    }\n  }, []);\n\n  // Save data\n  useEffect(() => {\n    localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));\n  }, [loans]);\n\n  const addLoan = (entry: Omit<LoanEntry, 'id' | 'status'>) => {\n    const newLoan: LoanEntry = {\n      ...entry,\n      id: crypto.randomUUID(),\n      status: 'pending'\n    };\n    setLoans([newLoan, ...loans]);\n    setActiveTab('dashboard');\n  };\n\n  const markAsPaid = (id: string) => {\n    setLoans(loans.map(loan => \n      loan.id === id ? { ...loan, status: 'paid' as const } : loan\n    ));\n  };\n\n  const deleteLoan = (id: string) => {\n    if (confirm('Are you sure you want to delete this entry?')) {\n      setLoans(loans.filter(loan => loan.id !== id));\n    }\n  };\n\n  const navItems = [\n    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },\n    { id: 'customers', label: 'Customers', icon: Users },\n    { id: 'add', label: 'Add Credit', icon: PlusCircle },\n    { id: 'reports', label: 'Reports', icon: TrendingUp },\n  ];\n\n  return (\n    <div className=\"min-h-screen bg-slate-50 flex flex-col md:flex-row\">\n      {/* Sidebar - Desktop */}\n      <aside className=\"hidden md:flex w-64 bg-indigo-900 text-white flex-col sticky top-0 h-screen\">\n        <div className=\"p-6 flex items-center gap-3\">\n          <div className=\"w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center\">\n            <CreditCard className=\"text-white\" />\n          </div>\n          <h1 className=\"text-xl font-bold tracking-tight\">Smart Dukaan</h1>\n        </div>\n        <nav className=\"flex-1 px-4 py-4 space-y-1\">\n          {navItems.map((item) => (\n            <button\n              key={item.id}\n              onClick={() => setActiveTab(item.id as any)}\n              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${\n                activeTab === item.id \n                  ? 'bg-indigo-700 text-white shadow-lg' \n                  : 'text-indigo-100 hover:bg-indigo-800'\n              }`}\n            >\n              <item.icon size={20} />\n              <span className=\"font-medium\">{item.label}</span>\n            </button>\n          ))}\n        </nav>\n        <div className=\"p-4 border-t border-indigo-800\">\n          <p className=\"text-xs text-indigo-300 px-4\">Logged in as Shopkeeper</p>\n        </div>\n      </aside>\n\n      {/* Mobile Header */}\n      <header className=\"md:hidden bg-indigo-900 text-white p-4 flex justify-between items-center sticky top-0 z-50\">\n        <div className=\"flex items-center gap-2\">\n          <CreditCard className=\"text-indigo-400\" />\n          <span className=\"font-bold\">Smart Dukaan</span>\n        </div>\n        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>\n          {isMobileMenuOpen ? <X /> : <Menu />}\n        </button>\n      </header>\n\n      {/* Mobile Nav Overlay */}\n      {isMobileMenuOpen && (\n        <div className=\"md:hidden fixed inset-0 bg-indigo-900 z-40 pt-20 px-6\">\n          <nav className=\"space-y-4\">\n            {navItems.map((item) => (\n              <button\n                key={item.id}\n                onClick={() => {\n                  setActiveTab(item.id as any);\n                  setIsMobileMenuOpen(false);\n                }}\n                className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-lg ${\n                  activeTab === item.id ? 'bg-indigo-700' : 'text-indigo-100'\n                }`}\n              >\n                <item.icon size={24} />\n                {item.label}\n              </button>\n            ))}\n          </nav>\n        </div>\n      )}\n\n      {/* Main Content */}\n      <main className=\"flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full\">\n        {activeTab === 'dashboard' && (\n          <Dashboard \n            loans={loans} \n            onMarkPaid={markAsPaid} \n            onDelete={deleteLoan}\n            onAddClick={() => setActiveTab('add')}\n          />\n        )}\n        {activeTab === 'customers' && (\n          <CustomerList \n            loans={loans} \n            onMarkPaid={markAsPaid}\n            onDelete={deleteLoan}\n          />\n        )}\n        {activeTab === 'add' && (\n          <LoanForm onSubmit={addLoan} />\n        )}\n        {activeTab === 'reports' && (\n          <Reports loans={loans} />\n        )}\n      </main>\n\n      {/* Floating Action Button (Mobile Only) */}\n      <button \n        onClick={() => setActiveTab('add')}\n        className=\"md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:bg-indigo-700 active:scale-95 transition-all z-30\"\n      >\n        <PlusCircle size={28} />\n      </button>\n    </div>\n  );\n};\n\nexport default App;\n"
+            }
+          ]
+        },
+        {
+          "path": "components/Dashboard.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Overview dashboard component with key metrics and recent transactions.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useMemo } from 'react';\nimport { \n  IndianRupee, \n  ArrowUpRight, \n  ArrowDownRight, \n  AlertCircle,\n  MessageCircle,\n  Clock,\n  CheckCircle2,\n  Trash2\n} from 'lucide-react';\nimport { LoanEntry } from '../types';\nimport { generateReminderMessage } from '../services/geminiService';\n\ninterface DashboardProps {\n  loans: LoanEntry[];\n  onMarkPaid: (id: string) => void;\n  onDelete: (id: string) => void;\n  onAddClick: () => void;\n}\n\nconst Dashboard: React.FC<DashboardProps> = ({ loans, onMarkPaid, onDelete, onAddClick }) => {\n  const stats = useMemo(() => {\n    const todayStr = new Date().toISOString().split('T')[0];\n    return {\n      totalOutstanding: loans.reduce((acc, l) => l.status === 'pending' ? acc + l.amount : acc, 0),\n      totalCollected: loans.reduce((acc, l) => l.status === 'paid' ? acc + l.amount : acc, 0),\n      pendingCount: loans.filter(l => l.status === 'pending').length,\n      dueToday: loans.filter(l => l.status === 'pending' && l.dueDate === todayStr).length,\n    };\n  }, [loans]);\n\n  const recentTransactions = useMemo(() => {\n    return loans.slice(0, 5);\n  }, [loans]);\n\n  const handleSendReminder = async (loan: LoanEntry) => {\n    const message = await generateReminderMessage(loan.customerName, loan.amount, loan.item);\n    const whatsappUrl = `https://wa.me/${loan.phoneNumber?.replace(/\\D/g, '')}?text=${encodeURIComponent(message)}`;\n    window.open(whatsappUrl, '_blank');\n  };\n\n  return (\n    <div className=\"space-y-6\">\n      <div className=\"flex justify-between items-center\">\n        <h2 className=\"text-2xl font-bold text-slate-800\">Business Overview</h2>\n        <span className=\"text-sm text-slate-500 bg-white px-3 py-1 rounded-full border shadow-sm\">\n          {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}\n        </span>\n      </div>\n\n      {/* Stats Grid */}\n      <div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-red-50 text-red-600 rounded-lg flex items-center justify-center\">\n              <ArrowUpRight size={24} />\n            </div>\n            <span className=\"text-xs font-semibold text-red-500 bg-red-50 px-2 py-1 rounded\">PENDING</span>\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Total Credit</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">₹{stats.totalOutstanding.toLocaleString()}</p>\n        </div>\n\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center\">\n              <ArrowDownRight size={24} />\n            </div>\n            <span className=\"text-xs font-semibold text-emerald-500 bg-emerald-50 px-2 py-1 rounded\">COLLECTED</span>\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Total Income</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">₹{stats.totalCollected.toLocaleString()}</p>\n        </div>\n\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center\">\n              <Clock size={24} />\n            </div>\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Pending Loans</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">{stats.pendingCount}</p>\n        </div>\n\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center\">\n              <AlertCircle size={24} />\n            </div>\n            {stats.dueToday > 0 && (\n              <span className=\"animate-pulse text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded\">URGENT</span>\n            )}\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Due Today</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">{stats.dueToday}</p>\n        </div>\n      </div>\n\n      {/* Main Sections Grid */}\n      <div className=\"grid grid-cols-1 lg:grid-cols-3 gap-6\">\n        {/* Recent Transactions */}\n        <div className=\"lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden\">\n          <div className=\"p-6 border-b border-slate-100 flex justify-between items-center\">\n            <h3 className=\"font-bold text-lg text-slate-800\">Recent Transactions</h3>\n            <button \n              onClick={onAddClick}\n              className=\"text-indigo-600 text-sm font-semibold hover:underline\"\n            >\n              Add New +\n            </button>\n          </div>\n          <div className=\"divide-y divide-slate-50\">\n            {recentTransactions.length === 0 ? (\n              <div className=\"p-12 text-center text-slate-400\">\n                <IndianRupee className=\"mx-auto mb-2 opacity-20\" size={48} />\n                <p>No transactions yet</p>\n              </div>\n            ) : (\n              recentTransactions.map((loan) => (\n                <div key={loan.id} className=\"p-4 flex items-center justify-between hover:bg-slate-50 transition-colors\">\n                  <div className=\"flex items-center gap-3\">\n                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${\n                      loan.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'\n                    }`}>\n                      {loan.customerName[0]}\n                    </div>\n                    <div>\n                      <p className=\"font-semibold text-slate-800\">{loan.customerName}</p>\n                      <p className=\"text-xs text-slate-500\">{loan.item} • {new Date(loan.date).toLocaleDateString()}</p>\n                    </div>\n                  </div>\n                  <div className=\"text-right flex items-center gap-4\">\n                    <div>\n                      <p className={`font-bold ${loan.status === 'paid' ? 'text-emerald-600' : 'text-slate-900'}`}>\n                        ₹{loan.amount}\n                      </p>\n                      <p className={`text-[10px] font-bold uppercase tracking-wider ${\n                        loan.status === 'paid' ? 'text-emerald-500' : 'text-amber-500'\n                      }`}>\n                        {loan.status}\n                      </p>\n                    </div>\n                    <div className=\"flex gap-2\">\n                      {loan.status === 'pending' && (\n                        <>\n                          <button \n                            onClick={() => onMarkPaid(loan.id)}\n                            className=\"p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors\"\n                            title=\"Mark as Paid\"\n                          >\n                            <CheckCircle2 size={18} />\n                          </button>\n                          <button \n                            onClick={() => handleSendReminder(loan)}\n                            className=\"p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors\"\n                            title=\"Send WhatsApp Reminder\"\n                          >\n                            <MessageCircle size={18} />\n                          </button>\n                        </>\n                      )}\n                      <button \n                        onClick={() => onDelete(loan.id)}\n                        className=\"p-2 text-slate-400 hover:bg-red-50 hover:text-red-500 rounded-lg transition-colors\"\n                        title=\"Delete\"\n                      >\n                        <Trash2 size={18} />\n                      </button>\n                    </div>\n                  </div>\n                </div>\n              ))\n            )}\n          </div>\n        </div>\n\n        {/* Quick Tips or Reminders */}\n        <div className=\"space-y-6\">\n          <div className=\"bg-gradient-to-br from-indigo-600 to-indigo-700 p-6 rounded-2xl text-white shadow-lg\">\n            <h3 className=\"font-bold text-lg mb-2\">Smart Reminders</h3>\n            <p className=\"text-indigo-100 text-sm mb-4\">You have {stats.dueToday} payments due today. Sending reminders can increase collection speed by 40%.</p>\n            <button className=\"w-full py-2 bg-white text-indigo-600 rounded-xl font-bold text-sm shadow-sm hover:bg-indigo-50 transition-colors\">\n              Check Due List\n            </button>\n          </div>\n          \n          <div className=\"bg-amber-50 border border-amber-100 p-6 rounded-2xl\">\n            <div className=\"flex gap-3 items-start\">\n              <AlertCircle className=\"text-amber-600 flex-shrink-0\" size={20} />\n              <div>\n                <h4 className=\"font-bold text-amber-900 text-sm\">Credit Policy Tip</h4>\n                <p className=\"text-amber-800 text-xs mt-1\">Mark small loans as \"Urgent\" if not paid within 15 days to keep your cash flow healthy.</p>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n};\n\nexport default Dashboard;\n"
+            }
+          ]
+        },
+        {
+          "path": "components/LoanForm.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Form for adding new loan entries, featuring AI voice input support.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useRef } from 'react';\nimport { Mic, MicOff, Save, Calendar, User, ShoppingBag, Phone, Sparkles, Loader2 } from 'lucide-react';\nimport { parseVoiceInput } from '../services/geminiService';\n\ninterface LoanFormProps {\n  onSubmit: (entry: { \n    customerName: string; \n    phoneNumber: string;\n    item: string; \n    amount: number; \n    date: string; \n    dueDate: string; \n  }) => void;\n}\n\nconst LoanForm: React.FC<LoanFormProps> = ({ onSubmit }) => {\n  const [isListening, setIsListening] = useState(false);\n  const [isProcessing, setIsProcessing] = useState(false);\n  const [formData, setFormData] = useState({\n    customerName: '',\n    phoneNumber: '',\n    item: '',\n    amount: '',\n    date: new Date().toISOString().split('T')[0],\n    dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]\n  });\n\n  const recognitionRef = useRef<any>(null);\n\n  const startVoiceCapture = () => {\n    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;\n    if (!SpeechRecognition) {\n      alert(\"Voice recognition not supported in this browser.\");\n      return;\n    }\n\n    const recognition = new SpeechRecognition();\n    recognition.lang = 'hi-IN'; // Set to Hindi/English mix support\n    recognition.continuous = false;\n    recognition.interimResults = false;\n\n    recognition.onstart = () => setIsListening(true);\n    recognition.onend = () => setIsListening(false);\n    \n    recognition.onresult = async (event: any) => {\n      const transcript = event.results[0][0].transcript;\n      setIsProcessing(true);\n      try {\n        const parsed = await parseVoiceInput(transcript);\n        if (parsed) {\n          setFormData(prev => ({\n            ...prev,\n            customerName: parsed.customerName || prev.customerName,\n            amount: parsed.amount?.toString() || prev.amount,\n            item: parsed.item || prev.item,\n            dueDate: parsed.dueDate || prev.dueDate\n          }));\n        }\n      } catch (e) {\n        console.error(\"AI processing failed\", e);\n      } finally {\n        setIsProcessing(false);\n      }\n    };\n\n    recognition.start();\n  };\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (!formData.customerName || !formData.amount || !formData.item) {\n      alert(\"Please fill in basic details\");\n      return;\n    }\n    onSubmit({\n      ...formData,\n      amount: Number(formData.amount)\n    });\n  };\n\n  return (\n    <div className=\"max-w-2xl mx-auto\">\n      <div className=\"mb-8\">\n        <h2 className=\"text-2xl font-bold text-slate-800\">New Credit Entry</h2>\n        <p className=\"text-slate-500\">Add a new customer loan to your digital ledger.</p>\n      </div>\n\n      <div className=\"bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden\">\n        {/* Voice Command Section */}\n        <div className=\"bg-indigo-50 p-6 border-b border-indigo-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"flex items-center gap-2 text-indigo-700 font-bold\">\n              <Sparkles size={20} />\n              <span>AI Smart Entry</span>\n            </div>\n            {isProcessing && (\n              <div className=\"flex items-center gap-2 text-indigo-600 text-sm animate-pulse\">\n                <Loader2 className=\"animate-spin\" size={16} />\n                Processing voice...\n              </div>\n            )}\n          </div>\n          <p className=\"text-indigo-800 text-sm mb-4\">\n            Just say it like: <span className=\"italic font-medium text-indigo-900\">\"Rahul ko 500 rupaye ka aata diya\"</span>\n          </p>\n          <button\n            type=\"button\"\n            onClick={startVoiceCapture}\n            disabled={isProcessing}\n            className={`w-full py-4 rounded-2xl flex items-center justify-center gap-3 font-bold transition-all ${\n              isListening \n                ? 'bg-red-500 text-white animate-pulse' \n                : 'bg-white text-indigo-600 border-2 border-indigo-200 hover:border-indigo-400'\n            }`}\n          >\n            {isListening ? <MicOff /> : <Mic />}\n            {isListening ? 'Listening...' : 'Tap to Speak'}\n          </button>\n        </div>\n\n        {/* Form Section */}\n        <form onSubmit={handleSubmit} className=\"p-8 space-y-6\">\n          <div className=\"grid grid-cols-1 md:grid-cols-2 gap-6\">\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <User size={16} /> Customer Name\n              </label>\n              <input\n                type=\"text\"\n                value={formData.customerName}\n                onChange={e => setFormData({ ...formData, customerName: e.target.value })}\n                placeholder=\"e.g. Ramesh Bhai\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Phone size={16} /> Phone Number\n              </label>\n              <input\n                type=\"tel\"\n                value={formData.phoneNumber}\n                onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}\n                placeholder=\"10 digit mobile\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <ShoppingBag size={16} /> Item Description\n              </label>\n              <input\n                type=\"text\"\n                value={formData.item}\n                onChange={e => setFormData({ ...formData, item: e.target.value })}\n                placeholder=\"e.g. Rice, Sugar, Oil\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <span className=\"font-bold\">₹</span> Amount (INR)\n              </label>\n              <input\n                type=\"number\"\n                value={formData.amount}\n                onChange={e => setFormData({ ...formData, amount: e.target.value })}\n                placeholder=\"0.00\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-bold text-indigo-600\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Calendar size={16} /> Billing Date\n              </label>\n              <input\n                type=\"date\"\n                value={formData.date}\n                onChange={e => setFormData({ ...formData, date: e.target.value })}\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Calendar size={16} className=\"text-amber-500\" /> Due Date\n              </label>\n              <input\n                type=\"date\"\n                value={formData.dueDate}\n                onChange={e => setFormData({ ...formData, dueDate: e.target.value })}\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all border-amber-100 bg-amber-50/50\"\n              />\n            </div>\n          </div>\n\n          <div className=\"pt-4\">\n            <button\n              type=\"submit\"\n              className=\"w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all active:scale-[0.98]\"\n            >\n              <Save size={20} />\n              Save to Ledger\n            </button>\n          </div>\n        </form>\n      </div>\n    </div>\n  );\n};\n\nexport default LoanForm;\n"
+            }
+          ]
+        },
+        {
+          "path": "components/CustomerList.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Component for searching and viewing all customer debt records.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useMemo } from 'react';\nimport { Search, Filter, MessageCircle, CheckCircle2, Trash2, ChevronRight, Phone } from 'lucide-react';\nimport { LoanEntry } from '../types';\nimport { generateReminderMessage } from '../services/geminiService';\n\ninterface CustomerListProps {\n  loans: LoanEntry[];\n  onMarkPaid: (id: string) => void;\n  onDelete: (id: string) => void;\n}\n\nconst CustomerList: React.FC<CustomerListProps> = ({ loans, onMarkPaid, onDelete }) => {\n  const [search, setSearch] = useState('');\n  const [filter, setFilter] = useState<'all' | 'pending' | 'paid'>('all');\n\n  const filteredLoans = useMemo(() => {\n    return loans.filter(loan => {\n      const matchesSearch = \n        loan.customerName.toLowerCase().includes(search.toLowerCase()) ||\n        loan.item.toLowerCase().includes(search.toLowerCase()) ||\n        loan.phoneNumber?.includes(search);\n      \n      const matchesFilter = filter === 'all' || loan.status === filter;\n      \n      return matchesSearch && matchesFilter;\n    });\n  }, [loans, search, filter]);\n\n  const handleReminder = async (loan: LoanEntry) => {\n    const msg = await generateReminderMessage(loan.customerName, loan.amount, loan.item);\n    window.open(`https://wa.me/${loan.phoneNumber?.replace(/\\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');\n  };\n\n  return (\n    <div className=\"space-y-6\">\n      <div className=\"flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4\">\n        <div>\n          <h2 className=\"text-2xl font-bold text-slate-800\">Customer Records</h2>\n          <p className=\"text-slate-500\">Manage and search all digital ledger entries.</p>\n        </div>\n        <div className=\"flex gap-2 w-full sm:w-auto\">\n          <div className=\"relative flex-1 sm:w-64\">\n            <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 text-slate-400\" size={18} />\n            <input \n              type=\"text\"\n              placeholder=\"Search name or item...\"\n              value={search}\n              onChange={e => setSearch(e.target.value)}\n              className=\"w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500\"\n            />\n          </div>\n          <select \n            value={filter}\n            onChange={e => setFilter(e.target.value as any)}\n            className=\"px-3 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-600\"\n          >\n            <option value=\"all\">All Status</option>\n            <option value=\"pending\">Pending</option>\n            <option value=\"paid\">Settled</option>\n          </select>\n        </div>\n      </div>\n\n      <div className=\"bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden\">\n        <div className=\"overflow-x-auto\">\n          <table className=\"w-full text-left\">\n            <thead className=\"bg-slate-50 border-b border-slate-100\">\n              <tr>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Customer</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Item & Date</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Amount</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Due Date</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right\">Actions</th>\n              </tr>\n            </thead>\n            <tbody className=\"divide-y divide-slate-50\">\n              {filteredLoans.length === 0 ? (\n                <tr>\n                  <td colSpan={5} className=\"px-6 py-12 text-center text-slate-400\">\n                    No matching records found.\n                  </td>\n                </tr>\n              ) : (\n                filteredLoans.map(loan => (\n                  <tr key={loan.id} className=\"hover:bg-slate-50 transition-colors\">\n                    <td className=\"px-6 py-4\">\n                      <div className=\"flex items-center gap-3\">\n                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${\n                          loan.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'\n                        }`}>\n                          {loan.customerName[0]}\n                        </div>\n                        <div>\n                          <p className=\"font-semibold text-slate-800\">{loan.customerName}</p>\n                          <p className=\"text-xs text-slate-500 flex items-center gap-1\">\n                            <Phone size={10} /> {loan.phoneNumber || 'N/A'}\n                          </p>\n                        </div>\n                      </div>\n                    </td>\n                    <td className=\"px-6 py-4\">\n                      <p className=\"text-sm font-medium text-slate-800\">{loan.item}</p>\n                      <p className=\"text-xs text-slate-500\">{new Date(loan.date).toLocaleDateString()}</p>\n                    </td>\n                    <td className=\"px-6 py-4\">\n                      <p className={`font-bold ${loan.status === 'paid' ? 'text-emerald-600' : 'text-slate-900'}`}>\n                        ₹{loan.amount}\n                      </p>\n                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold uppercase ${\n                        loan.status === 'paid' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'\n                      }`}>\n                        {loan.status}\n                      </span>\n                    </td>\n                    <td className=\"px-6 py-4\">\n                      <p className={`text-sm ${\n                        loan.status === 'pending' && new Date(loan.dueDate) < new Date() \n                          ? 'text-red-500 font-bold' \n                          : 'text-slate-600'\n                      }`}>\n                        {new Date(loan.dueDate).toLocaleDateString()}\n                      </p>\n                    </td>\n                    <td className=\"px-6 py-4 text-right\">\n                      <div className=\"flex justify-end gap-1\">\n                        {loan.status === 'pending' && (\n                          <>\n                            <button \n                              onClick={() => onMarkPaid(loan.id)}\n                              className=\"p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all\"\n                              title=\"Mark Settled\"\n                            >\n                              <CheckCircle2 size={18} />\n                            </button>\n                            <button \n                              onClick={() => handleReminder(loan)}\n                              className=\"p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all\"\n                              title=\"Reminder\"\n                            >\n                              <MessageCircle size={18} />\n                            </button>\n                          </>\n                        )}\n                        <button \n                          onClick={() => onDelete(loan.id)}\n                          className=\"p-2 text-slate-400 hover:bg-red-50 hover:text-red-500 rounded-lg transition-all\"\n                        >\n                          <Trash2 size={18} />\n                        </button>\n                      </div>\n                    </td>\n                  </tr>\n                ))\n              )}\n            </tbody>\n          </table>\n        </div>\n      </div>\n    </div>\n  );\n};\n\nexport default CustomerList;\n"
+            }
+          ]
+        },
+        {
+          "path": "components/Reports.tsx",
+          "generationType": 0,
+          "isDone": true,
+          "description": "Business insights component using Recharts to visualize collections and credit trends.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useMemo } from 'react';\nimport { \n  BarChart, \n  Bar, \n  XAxis, \n  YAxis, \n  CartesianGrid, \n  Tooltip, \n  ResponsiveContainer, \n  LineChart, \n  Line, \n  AreaChart, \n  Area \n} from 'recharts';\nimport { LoanEntry } from '../types';\nimport { TrendingUp, Wallet, ArrowUpCircle, Clock } from 'lucide-react';\n\ninterface ReportsProps {\n  loans: LoanEntry[];\n}\n\nconst Reports: React.FC<ReportsProps> = ({ loans }) => {\n  const chartData = useMemo(() => {\n    const dailyMap: Record<string, { date: string; collected: number; credit: number }> = {};\n    \n    // Last 7 days\n    const last7Days = Array.from({ length: 7 }, (_, i) => {\n      const d = new Date();\n      d.setDate(d.getDate() - (6 - i));\n      return d.toISOString().split('T')[0];\n    });\n\n    last7Days.forEach(date => {\n      dailyMap[date] = { date, collected: 0, credit: 0 };\n    });\n\n    loans.forEach(loan => {\n      const dateKey = loan.date;\n      if (dailyMap[dateKey]) {\n        if (loan.status === 'paid') {\n          dailyMap[dateKey].collected += loan.amount;\n        } else {\n          dailyMap[dateKey].credit += loan.amount;\n        }\n      }\n    });\n\n    return Object.values(dailyMap).map(item => ({\n      ...item,\n      displayDate: new Date(item.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })\n    }));\n  }, [loans]);\n\n  const stats = useMemo(() => {\n    const totalCredit = loans.reduce((acc, l) => l.status === 'pending' ? acc + l.amount : acc, 0);\n    const totalCollected = loans.reduce((acc, l) => l.status === 'paid' ? acc + l.amount : acc, 0);\n    const collectionRate = loans.length > 0 \n      ? Math.round((loans.filter(l => l.status === 'paid').length / loans.length) * 100) \n      : 0;\n\n    return { totalCredit, totalCollected, collectionRate };\n  }, [loans]);\n\n  return (\n    <div className=\"space-y-8\">\n      <div>\n        <h2 className=\"text-2xl font-bold text-slate-800\">Business Reports</h2>\n        <p className=\"text-slate-500\">Track your store's financial health and collection performance.</p>\n      </div>\n\n      <div className=\"grid grid-cols-1 md:grid-cols-3 gap-6\">\n        <div className=\"bg-white p-6 rounded-3xl shadow-sm border border-slate-100\">\n          <TrendingUp className=\"text-indigo-600 mb-2\" />\n          <p className=\"text-slate-500 text-sm\">Collection Rate</p>\n          <div className=\"flex items-end gap-2\">\n            <h4 className=\"text-3xl font-bold text-slate-900\">{stats.collectionRate}%</h4>\n            <span className=\"text-emerald-500 text-sm font-bold mb-1\">↑ 5% this month</span>\n          </div>\n        </div>\n        <div className=\"bg-white p-6 rounded-3xl shadow-sm border border-slate-100\">\n          <Wallet className=\"text-emerald-600 mb-2\" />\n          <p className=\"text-slate-500 text-sm\">Cash Flowing In</p>\n          <h4 className=\"text-3xl font-bold text-slate-900\">₹{stats.totalCollected.toLocaleString()}</h4>\n        </div>\n        <div className=\"bg-white p-6 rounded-3xl shadow-sm border border-slate-100\">\n          <Clock className=\"text-amber-600 mb-2\" />\n          <p className=\"text-slate-500 text-sm\">Total On Credit</p>\n          <h4 className=\"text-3xl font-bold text-slate-900\">₹{stats.totalCredit.toLocaleString()}</h4>\n        </div>\n      </div>\n\n      <div className=\"bg-white p-8 rounded-3xl shadow-sm border border-slate-100\">\n        <h3 className=\"font-bold text-lg text-slate-800 mb-6\">Collections vs Credits (Last 7 Days)</h3>\n        <div className=\"h-[300px] w-full\">\n          <ResponsiveContainer width=\"100%\" height=\"100%\">\n            <AreaChart data={chartData}>\n              <defs>\n                <linearGradient id=\"colorCollected\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n                  <stop offset=\"5%\" stopColor=\"#10b981\" stopOpacity={0.1}/>\n                  <stop offset=\"95%\" stopColor=\"#10b981\" stopOpacity={0}/>\n                </linearGradient>\n                <linearGradient id=\"colorCredit\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n                  <stop offset=\"5%\" stopColor=\"#6366f1\" stopOpacity={0.1}/>\n                  <stop offset=\"95%\" stopColor=\"#6366f1\" stopOpacity={0}/>\n                </linearGradient>\n              </defs>\n              <CartesianGrid strokeDasharray=\"3 3\" vertical={false} stroke=\"#f1f5f9\" />\n              <XAxis dataKey=\"displayDate\" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />\n              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />\n              <Tooltip \n                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}\n              />\n              <Area type=\"monotone\" dataKey=\"collected\" stroke=\"#10b981\" fillOpacity={1} fill=\"url(#colorCollected)\" strokeWidth={3} />\n              <Area type=\"monotone\" dataKey=\"credit\" stroke=\"#6366f1\" fillOpacity={1} fill=\"url(#colorCredit)\" strokeWidth={3} />\n            </AreaChart>\n          </ResponsiveContainer>\n        </div>\n        <div className=\"mt-4 flex gap-6 justify-center\">\n          <div className=\"flex items-center gap-2\">\n            <div className=\"w-3 h-3 rounded-full bg-emerald-500\"></div>\n            <span className=\"text-xs font-bold text-slate-600 uppercase\">Collected</span>\n          </div>\n          <div className=\"flex items-center gap-2\">\n            <div className=\"w-3 h-3 rounded-full bg-indigo-500\"></div>\n            <span className=\"text-xs font-bold text-slate-600 uppercase\">Credit Given</span>\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n};\n\nexport default Reports;\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1769406200,
+      "nanos": 514000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406201,
+      "nanos": 433000000
+    }
+  },
+  {
+    "id": 3,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "some button not working and if someone click paid button my mistake give them option not paid add date change  option ",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406810,
+      "nanos": 617000000
+    }
+  },
+  {
+    "id": 4,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Addressing Button Issues**\n\nI'm currently focused on rectifying the non-functional \"Check Due List\" button within the Dashboard of the \"Smart Dukaan\" app. This is the top priority. Additionally, I'm exploring the implementation of a critical \"Undo Paid\" feature, which would allow users to reverse accidental payment markings. I'm also considering the implications of adding an \"Edit Date\" functionality.\n\n\n**Refining Date Edit Functionality**\n\nI'm now focusing on enhancing the date editing feature. I've decided on implementing a simple \"Edit Date\" icon that will reveal a date input field. This approach keeps the interface clean and provides a straightforward way to modify entry dates. In `CustomerList.tsx`, I'll add this edit capability, which updates the `LoanEntry` type. I'm also implementing the changes to `App.tsx` and updating the \"Check Due List\" functionality within `Dashboard.tsx`, so it correctly filters through the customer tab and displays due dates only.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406810,
+      "nanos": 617000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406820,
+      "nanos": 124000000
+    }
+  },
+  {
+    "id": 5,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "App.tsx",
+          "generationType": 1,
+          "isDone": false,
+          "description": "Added toggleLoanStatus and updateLoan functions to allow marking as unpaid and editing details. Wired up the navigation for the \"Check Due List\" button.",
+          "errorWhileGenerating": true
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1769406820,
+      "nanos": 124000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406835,
+      "nanos": 497000000
+    }
+  },
+  {
+    "id": 6,
+    "author": "model",
+    "payload": {
+      "type": "error",
+      "error": "An internal error occurred.",
+      "metadata": {
+        "message": "Failed to run code assistant. Please try again."
+      },
+      "isCancelError": false,
+      "isLoopingError": false
+    },
+    "createdTimestamp": {
+      "seconds": 1769406835,
+      "nanos": 497000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406835,
+      "nanos": 497000000
+    }
+  },
+  {
+    "id": 7,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "There was an unexpected error. Finish what you were doing.",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406848,
+      "nanos": 278000000
+    }
+  },
+  {
+    "id": 8,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "",
+      "errorWhileThinking": true
+    },
+    "createdTimestamp": {
+      "seconds": 1769406848,
+      "nanos": 278000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406848,
+      "nanos": 334000000
+    }
+  },
+  {
+    "id": 9,
+    "author": "model",
+    "payload": {
+      "type": "error",
+      "error": "An internal error occurred.",
+      "metadata": {
+        "message": "Failed to run code assistant. Please try again."
+      },
+      "isCancelError": false,
+      "isLoopingError": false
+    },
+    "createdTimestamp": {
+      "seconds": 1769406848,
+      "nanos": 334000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406848,
+      "nanos": 334000000
+    }
+  },
+  {
+    "id": 10,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "some button not working and if someone click paid button my mistake give them option not paid add date change option\n",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406890,
+      "nanos": 16000000
+    }
+  },
+  {
+    "id": 11,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Analyzing App Issues**\n\nI'm currently investigating reported issues in the Smart Dukaan app, specifically non-functional buttons. Initial inspection of the truncated `App.tsx` file and props in `Dashboard` and `CustomerList` suggests potential causes. Further code examination is needed to confirm the root problem and assess the scope of the fix.\n\n\n**Refining Implementation Details**\n\nI'm now zeroing in on the specifics, updating `App.tsx` with full state management for loans, active tabs, and mobile menu state. The crucial `toggleLoanStatus` and `updateLoan` functions are being added. I'm focusing on ensuring the \"Mark as Paid\" button is reversible, and that the due list button navigates appropriately.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769406890,
+      "nanos": 16000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406901,
+      "nanos": 345000000
+    }
+  },
+  {
+    "id": 12,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "App.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Completed the App component, fixed truncated code, and added handlers for toggling loan status and updating loan details (like dates).",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useEffect } from 'react';\nimport { \n  LayoutDashboard, \n  Users, \n  PlusCircle, \n  TrendingUp,\n  CreditCard,\n  Menu,\n  X\n} from 'lucide-react';\nimport { LoanEntry } from './types';\nimport Dashboard from './components/Dashboard';\nimport LoanForm from './components/LoanForm';\nimport CustomerList from './components/CustomerList';\nimport Reports from './components/Reports';\n\nconst STORAGE_KEY = 'smart_dukaan_ledger';\n\nconst App: React.FC = () => {\n  const [loans, setLoans] = useState<LoanEntry[]>([]);\n  const [activeTab, setActiveTab] = useState<'dashboard' | 'customers' | 'add' | 'reports'>('dashboard');\n  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);\n\n  // Load data\n  useEffect(() => {\n    const saved = localStorage.getItem(STORAGE_KEY);\n    if (saved) {\n      try {\n        setLoans(JSON.parse(saved));\n      } catch (e) {\n        console.error(\"Failed to parse storage\", e);\n      }\n    }\n  }, []);\n\n  // Save data\n  useEffect(() => {\n    localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));\n  }, [loans]);\n\n  const addLoan = (entry: Omit<LoanEntry, 'id' | 'status'>) => {\n    const newLoan: LoanEntry = {\n      ...entry,\n      id: crypto.randomUUID(),\n      status: 'pending'\n    };\n    setLoans([newLoan, ...loans]);\n    setActiveTab('dashboard');\n  };\n\n  const toggleLoanStatus = (id: string) => {\n    setLoans(loans.map(loan => {\n      if (loan.id === id) {\n        return { ...loan, status: loan.status === 'paid' ? 'pending' : 'paid' };\n      }\n      return loan;\n    }));\n  };\n\n  const updateLoan = (id: string, updates: Partial<LoanEntry>) => {\n    setLoans(loans.map(loan => loan.id === id ? { ...loan, ...updates } : loan));\n  };\n\n  const deleteLoan = (id: string) => {\n    if (confirm('Are you sure you want to delete this entry?')) {\n      setLoans(loans.filter(loan => loan.id !== id));\n    }\n  };\n\n  const navItems = [\n    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },\n    { id: 'customers', label: 'Customers', icon: Users },\n    { id: 'add', label: 'Add Credit', icon: PlusCircle },\n    { id: 'reports', label: 'Reports', icon: TrendingUp },\n  ];\n\n  return (\n    <div className=\"min-h-screen bg-slate-50 flex flex-col md:flex-row\">\n      {/* Sidebar - Desktop */}\n      <aside className=\"hidden md:flex w-64 bg-indigo-900 text-white flex-col sticky top-0 h-screen\">\n        <div className=\"p-6 flex items-center gap-3 cursor-pointer\" onClick={() => setActiveTab('dashboard')}>\n          <div className=\"w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center\">\n            <CreditCard className=\"text-white\" />\n          </div>\n          <h1 className=\"text-xl font-bold tracking-tight\">Smart Dukaan</h1>\n        </div>\n        <nav className=\"flex-1 px-4 py-4 space-y-1\">\n          {navItems.map((item) => (\n            <button\n              key={item.id}\n              onClick={() => setActiveTab(item.id as any)}\n              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${\n                activeTab === item.id \n                  ? 'bg-indigo-700 text-white shadow-lg' \n                  : 'text-indigo-100 hover:bg-indigo-800'\n              }`}\n            >\n              <item.icon size={20} />\n              <span className=\"font-medium\">{item.label}</span>\n            </button>\n          ))}\n        </nav>\n        <div className=\"p-4 border-t border-indigo-800\">\n          <p className=\"text-xs text-indigo-300 px-4\">Logged in as Shopkeeper</p>\n        </div>\n      </aside>\n\n      {/* Mobile Header */}\n      <header className=\"md:hidden bg-indigo-900 text-white p-4 flex justify-between items-center sticky top-0 z-50\">\n        <div className=\"flex items-center gap-2\" onClick={() => setActiveTab('dashboard')}>\n          <CreditCard className=\"text-indigo-400\" size={20} />\n          <span className=\"font-bold\">Smart Dukaan</span>\n        </div>\n        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>\n          {isMobileMenuOpen ? <X /> : <Menu />}\n        </button>\n      </header>\n\n      {/* Mobile Nav Overlay */}\n      {isMobileMenuOpen && (\n        <div className=\"md:hidden fixed inset-0 bg-indigo-900 z-40 pt-20 px-6\">\n          <nav className=\"space-y-4\">\n            {navItems.map((item) => (\n              <button\n                key={item.id}\n                onClick={() => {\n                  setActiveTab(item.id as any);\n                  setIsMobileMenuOpen(false);\n                }}\n                className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-lg ${\n                  activeTab === item.id ? 'bg-indigo-700' : 'text-indigo-100'\n                }`}\n              >\n                <item.icon size={24} />\n                {item.label}\n              </button>\n            ))}\n          </nav>\n        </div>\n      )}\n\n      {/* Main Content */}\n      <main className=\"flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full\">\n        {activeTab === 'dashboard' && (\n          <Dashboard \n            loans={loans} \n            onTogglePaid={toggleLoanStatus} \n            onDelete={deleteLoan}\n            onAddClick={() => setActiveTab('add')}\n            onViewCustomers={() => setActiveTab('customers')}\n          />\n        )}\n        {activeTab === 'customers' && (\n          <CustomerList \n            loans={loans} \n            onTogglePaid={toggleLoanStatus}\n            onUpdateLoan={updateLoan}\n            onDelete={deleteLoan}\n          />\n        )}\n        {activeTab === 'add' && (\n          <LoanForm onSubmit={addLoan} />\n        )}\n        {activeTab === 'reports' && (\n          <Reports loans={loans} />\n        )}\n      </main>\n\n      {/* Floating Action Button (Mobile Only) */}\n      <button \n        onClick={() => setActiveTab('add')}\n        className=\"md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:bg-indigo-700 active:scale-95 transition-all z-30\"\n      >\n        <PlusCircle size={28} />\n      </button>\n    </div>\n  );\n};\n\nexport default App;\n"
+            }
+          ]
+        },
+        {
+          "path": "components/Dashboard.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Fixed the 'onMarkPaid' prop to 'onTogglePaid' and wired up the 'Check Due List' button functionality.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useMemo } from 'react';\nimport { \n  IndianRupee, \n  ArrowUpRight, \n  ArrowDownRight, \n  AlertCircle,\n  MessageCircle,\n  Clock,\n  CheckCircle2,\n  Trash2,\n  RotateCcw\n} from 'lucide-react';\nimport { LoanEntry } from '../types';\nimport { generateReminderMessage } from '../services/geminiService';\n\ninterface DashboardProps {\n  loans: LoanEntry[];\n  onTogglePaid: (id: string) => void;\n  onDelete: (id: string) => void;\n  onAddClick: () => void;\n  onViewCustomers: () => void;\n}\n\nconst Dashboard: React.FC<DashboardProps> = ({ loans, onTogglePaid, onDelete, onAddClick, onViewCustomers }) => {\n  const stats = useMemo(() => {\n    const todayStr = new Date().toISOString().split('T')[0];\n    return {\n      totalOutstanding: loans.reduce((acc, l) => l.status === 'pending' ? acc + l.amount : acc, 0),\n      totalCollected: loans.reduce((acc, l) => l.status === 'paid' ? acc + l.amount : acc, 0),\n      pendingCount: loans.filter(l => l.status === 'pending').length,\n      dueToday: loans.filter(l => l.status === 'pending' && l.dueDate === todayStr).length,\n    };\n  }, [loans]);\n\n  const recentTransactions = useMemo(() => {\n    return loans.slice(0, 8);\n  }, [loans]);\n\n  const handleSendReminder = async (loan: LoanEntry) => {\n    const message = await generateReminderMessage(loan.customerName, loan.amount, loan.item);\n    const whatsappUrl = `https://wa.me/${loan.phoneNumber?.replace(/\\D/g, '')}?text=${encodeURIComponent(message)}`;\n    window.open(whatsappUrl, '_blank');\n  };\n\n  return (\n    <div className=\"space-y-6\">\n      <div className=\"flex justify-between items-center\">\n        <h2 className=\"text-2xl font-bold text-slate-800\">Business Overview</h2>\n        <span className=\"text-sm text-slate-500 bg-white px-3 py-1 rounded-full border shadow-sm\">\n          {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}\n        </span>\n      </div>\n\n      {/* Stats Grid */}\n      <div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-red-50 text-red-600 rounded-lg flex items-center justify-center\">\n              <ArrowUpRight size={24} />\n            </div>\n            <span className=\"text-xs font-semibold text-red-500 bg-red-50 px-2 py-1 rounded\">PENDING</span>\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Total Credit</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">₹{stats.totalOutstanding.toLocaleString()}</p>\n        </div>\n\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center\">\n              <ArrowDownRight size={24} />\n            </div>\n            <span className=\"text-xs font-semibold text-emerald-500 bg-emerald-50 px-2 py-1 rounded\">COLLECTED</span>\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Total Income</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">₹{stats.totalCollected.toLocaleString()}</p>\n        </div>\n\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center\">\n              <Clock size={24} />\n            </div>\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Pending Loans</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">{stats.pendingCount}</p>\n        </div>\n\n        <div className=\"bg-white p-6 rounded-2xl shadow-sm border border-slate-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center\">\n              <AlertCircle size={24} />\n            </div>\n            {stats.dueToday > 0 && (\n              <span className=\"animate-pulse text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded\">URGENT</span>\n            )}\n          </div>\n          <p className=\"text-slate-500 text-sm font-medium\">Due Today</p>\n          <p className=\"text-2xl font-bold text-slate-900 mt-1\">{stats.dueToday}</p>\n        </div>\n      </div>\n\n      <div className=\"grid grid-cols-1 lg:grid-cols-3 gap-6\">\n        <div className=\"lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden\">\n          <div className=\"p-6 border-b border-slate-100 flex justify-between items-center\">\n            <h3 className=\"font-bold text-lg text-slate-800\">Recent Transactions</h3>\n            <button \n              onClick={onAddClick}\n              className=\"text-indigo-600 text-sm font-semibold hover:underline\"\n            >\n              Add New +\n            </button>\n          </div>\n          <div className=\"divide-y divide-slate-50\">\n            {recentTransactions.length === 0 ? (\n              <div className=\"p-12 text-center text-slate-400\">\n                <IndianRupee className=\"mx-auto mb-2 opacity-20\" size={48} />\n                <p>No transactions yet</p>\n              </div>\n            ) : (\n              recentTransactions.map((loan) => (\n                <div key={loan.id} className=\"p-4 flex items-center justify-between hover:bg-slate-50 transition-colors\">\n                  <div className=\"flex items-center gap-3\">\n                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${\n                      loan.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'\n                    }`}>\n                      {loan.customerName[0]}\n                    </div>\n                    <div>\n                      <p className=\"font-semibold text-slate-800\">{loan.customerName}</p>\n                      <p className=\"text-xs text-slate-500\">{loan.item} • {new Date(loan.date).toLocaleDateString()}</p>\n                    </div>\n                  </div>\n                  <div className=\"text-right flex items-center gap-4\">\n                    <div>\n                      <p className={`font-bold ${loan.status === 'paid' ? 'text-emerald-600' : 'text-slate-900'}`}>\n                        ₹{loan.amount}\n                      </p>\n                      <p className={`text-[10px] font-bold uppercase tracking-wider ${\n                        loan.status === 'paid' ? 'text-emerald-500' : 'text-amber-500'\n                      }`}>\n                        {loan.status}\n                      </p>\n                    </div>\n                    <div className=\"flex gap-2\">\n                      <button \n                        onClick={() => onTogglePaid(loan.id)}\n                        className={`p-2 rounded-lg transition-colors ${\n                          loan.status === 'paid' ? 'text-slate-400 hover:bg-slate-100' : 'text-emerald-600 hover:bg-emerald-50'\n                        }`}\n                        title={loan.status === 'paid' ? \"Mark as Pending\" : \"Mark as Paid\"}\n                      >\n                        {loan.status === 'paid' ? <RotateCcw size={18} /> : <CheckCircle2 size={18} />}\n                      </button>\n                      \n                      {loan.status === 'pending' && (\n                        <button \n                          onClick={() => handleSendReminder(loan)}\n                          className=\"p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors\"\n                          title=\"Send WhatsApp Reminder\"\n                        >\n                          <MessageCircle size={18} />\n                        </button>\n                      )}\n                      \n                      <button \n                        onClick={() => onDelete(loan.id)}\n                        className=\"p-2 text-slate-300 hover:bg-red-50 hover:text-red-500 rounded-lg transition-colors\"\n                        title=\"Delete\"\n                      >\n                        <Trash2 size={18} />\n                      </button>\n                    </div>\n                  </div>\n                </div>\n              ))\n            )}\n          </div>\n          {recentTransactions.length > 0 && (\n            <div className=\"p-4 border-t border-slate-100 text-center\">\n               <button onClick={onViewCustomers} className=\"text-indigo-600 text-sm font-bold hover:underline\">View All Customer Records</button>\n            </div>\n          )}\n        </div>\n\n        <div className=\"space-y-6\">\n          <div className=\"bg-gradient-to-br from-indigo-600 to-indigo-700 p-6 rounded-2xl text-white shadow-lg\">\n            <h3 className=\"font-bold text-lg mb-2\">Smart Reminders</h3>\n            <p className=\"text-indigo-100 text-sm mb-4\">You have {stats.dueToday} payments due today. Sending reminders can increase collection speed by 40%.</p>\n            <button \n              onClick={onViewCustomers}\n              className=\"w-full py-2 bg-white text-indigo-600 rounded-xl font-bold text-sm shadow-sm hover:bg-indigo-50 transition-colors\"\n            >\n              Check Due List\n            </button>\n          </div>\n          \n          <div className=\"bg-amber-50 border border-amber-100 p-6 rounded-2xl\">\n            <div className=\"flex gap-3 items-start\">\n              <AlertCircle className=\"text-amber-600 flex-shrink-0\" size={20} />\n              <div>\n                <h4 className=\"font-bold text-amber-900 text-sm\">Credit Policy Tip</h4>\n                <p className=\"text-amber-800 text-xs mt-1\">Mark small loans as \"Urgent\" if not paid within 15 days to keep your cash flow healthy.</p>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n};\n\nexport default Dashboard;\n"
+            }
+          ]
+        },
+        {
+          "path": "components/CustomerList.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Updated CustomerList to support toggling statuses (fixing 'paid by mistake') and added inline date editing functionality.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useMemo } from 'react';\nimport { \n  Search, \n  MessageCircle, \n  CheckCircle2, \n  Trash2, \n  Phone, \n  RotateCcw, \n  Calendar,\n  Save,\n  X\n} from 'lucide-react';\nimport { LoanEntry } from '../types';\nimport { generateReminderMessage } from '../services/geminiService';\n\ninterface CustomerListProps {\n  loans: LoanEntry[];\n  onTogglePaid: (id: string) => void;\n  onUpdateLoan: (id: string, updates: Partial<LoanEntry>) => void;\n  onDelete: (id: string) => void;\n}\n\nconst CustomerList: React.FC<CustomerListProps> = ({ loans, onTogglePaid, onUpdateLoan, onDelete }) => {\n  const [search, setSearch] = useState('');\n  const [filter, setFilter] = useState<'all' | 'pending' | 'paid'>('all');\n  const [editingDateId, setEditingDateId] = useState<string | null>(null);\n  const [tempDate, setTempDate] = useState('');\n\n  const filteredLoans = useMemo(() => {\n    return loans.filter(loan => {\n      const matchesSearch = \n        loan.customerName.toLowerCase().includes(search.toLowerCase()) ||\n        loan.item.toLowerCase().includes(search.toLowerCase()) ||\n        loan.phoneNumber?.includes(search);\n      \n      const matchesFilter = filter === 'all' || loan.status === filter;\n      \n      return matchesSearch && matchesFilter;\n    });\n  }, [loans, search, filter]);\n\n  const handleReminder = async (loan: LoanEntry) => {\n    const msg = await generateReminderMessage(loan.customerName, loan.amount, loan.item);\n    window.open(`https://wa.me/${loan.phoneNumber?.replace(/\\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');\n  };\n\n  const startEditingDate = (loan: LoanEntry) => {\n    setEditingDateId(loan.id);\n    setTempDate(loan.dueDate);\n  };\n\n  const saveDate = (id: string) => {\n    onUpdateLoan(id, { dueDate: tempDate });\n    setEditingDateId(null);\n  };\n\n  return (\n    <div className=\"space-y-6\">\n      <div className=\"flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4\">\n        <div>\n          <h2 className=\"text-2xl font-bold text-slate-800\">Customer Records</h2>\n          <p className=\"text-slate-500\">Manage and search all digital ledger entries.</p>\n        </div>\n        <div className=\"flex gap-2 w-full sm:w-auto\">\n          <div className=\"relative flex-1 sm:w-64\">\n            <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 text-slate-400\" size={18} />\n            <input \n              type=\"text\"\n              placeholder=\"Search name or item...\"\n              value={search}\n              onChange={e => setSearch(e.target.value)}\n              className=\"w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500\"\n            />\n          </div>\n          <select \n            value={filter}\n            onChange={e => setFilter(e.target.value as any)}\n            className=\"px-3 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-600\"\n          >\n            <option value=\"all\">All Status</option>\n            <option value=\"pending\">Pending</option>\n            <option value=\"paid\">Settled</option>\n          </select>\n        </div>\n      </div>\n\n      <div className=\"bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden\">\n        <div className=\"overflow-x-auto\">\n          <table className=\"w-full text-left\">\n            <thead className=\"bg-slate-50 border-b border-slate-100\">\n              <tr>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Customer</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Item & Date</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Amount</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider\">Due Date</th>\n                <th className=\"px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right\">Actions</th>\n              </tr>\n            </thead>\n            <tbody className=\"divide-y divide-slate-50\">\n              {filteredLoans.length === 0 ? (\n                <tr>\n                  <td colSpan={5} className=\"px-6 py-12 text-center text-slate-400\">\n                    No matching records found.\n                  </td>\n                </tr>\n              ) : (\n                filteredLoans.map(loan => (\n                  <tr key={loan.id} className=\"hover:bg-slate-50 transition-colors\">\n                    <td className=\"px-6 py-4\">\n                      <div className=\"flex items-center gap-3\">\n                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${\n                          loan.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'\n                        }`}>\n                          {loan.customerName[0]}\n                        </div>\n                        <div>\n                          <p className=\"font-semibold text-slate-800\">{loan.customerName}</p>\n                          <p className=\"text-xs text-slate-500 flex items-center gap-1\">\n                            <Phone size={10} /> {loan.phoneNumber || 'N/A'}\n                          </p>\n                        </div>\n                      </div>\n                    </td>\n                    <td className=\"px-6 py-4\">\n                      <p className=\"text-sm font-medium text-slate-800\">{loan.item}</p>\n                      <p className=\"text-xs text-slate-500\">{new Date(loan.date).toLocaleDateString()}</p>\n                    </td>\n                    <td className=\"px-6 py-4\">\n                      <p className={`font-bold ${loan.status === 'paid' ? 'text-emerald-600' : 'text-slate-900'}`}>\n                        ₹{loan.amount}\n                      </p>\n                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold uppercase ${\n                        loan.status === 'paid' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'\n                      }`}>\n                        {loan.status}\n                      </span>\n                    </td>\n                    <td className=\"px-6 py-4\">\n                      {editingDateId === loan.id ? (\n                        <div className=\"flex items-center gap-2\">\n                          <input \n                            type=\"date\" \n                            value={tempDate} \n                            onChange={e => setTempDate(e.target.value)}\n                            className=\"text-sm border rounded px-1 outline-none focus:ring-1 focus:ring-indigo-500\"\n                          />\n                          <button onClick={() => saveDate(loan.id)} className=\"text-emerald-600 hover:scale-110\"><Save size={16}/></button>\n                          <button onClick={() => setEditingDateId(null)} className=\"text-red-400 hover:scale-110\"><X size={16}/></button>\n                        </div>\n                      ) : (\n                        <div className=\"group flex items-center gap-2\">\n                          <p className={`text-sm ${\n                            loan.status === 'pending' && new Date(loan.dueDate) < new Date() \n                              ? 'text-red-500 font-bold' \n                              : 'text-slate-600'\n                          }`}>\n                            {new Date(loan.dueDate).toLocaleDateString()}\n                          </p>\n                          <button \n                            onClick={() => startEditingDate(loan)}\n                            className=\"opacity-0 group-hover:opacity-100 text-slate-400 hover:text-indigo-600 transition-opacity\"\n                            title=\"Change Date\"\n                          >\n                            <Calendar size={14} />\n                          </button>\n                        </div>\n                      )}\n                    </td>\n                    <td className=\"px-6 py-4 text-right\">\n                      <div className=\"flex justify-end gap-1\">\n                        <button \n                          onClick={() => onTogglePaid(loan.id)}\n                          className={`p-2 rounded-lg transition-all ${\n                            loan.status === 'paid' ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50'\n                          }`}\n                          title={loan.status === 'paid' ? \"Unmark / Revert to Pending\" : \"Mark as Settled\"}\n                        >\n                          {loan.status === 'paid' ? <RotateCcw size={18} /> : <CheckCircle2 size={18} />}\n                        </button>\n\n                        {loan.status === 'pending' && (\n                          <button \n                            onClick={() => handleReminder(loan)}\n                            className=\"p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all\"\n                            title=\"Send Reminder\"\n                          >\n                            <MessageCircle size={18} />\n                          </button>\n                        )}\n                        \n                        <button \n                          onClick={() => onDelete(loan.id)}\n                          className=\"p-2 text-slate-300 hover:bg-red-50 hover:text-red-500 rounded-lg transition-all\"\n                          title=\"Delete Entry\"\n                        >\n                          <Trash2 size={18} />\n                        </button>\n                      </div>\n                    </td>\n                  </tr>\n                ))\n              )}\n            </tbody>\n          </table>\n        </div>\n      </div>\n    </div>\n  );\n};\n\nexport default CustomerList;\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1769406901,
+      "nanos": 345000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769406910,
+      "nanos": 664000000
+    }
+  },
+  {
+    "id": 13,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "In the LoanForm component, enhance the voice input functionality to also capture the amount if spoken. For example, if the user says 'Rahul ko 500 rupaye ka aata diya', parse '500' as the amount.",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769489042,
+      "nanos": 374000000
+    }
+  },
+  {
+    "id": 14,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Analyzing Voice Input System**\n\nI'm currently focused on enhancing the `LoanForm`'s voice input feature. My analysis shows that `services/geminiService.ts` contains `parseVoiceInput`, which leverages Gemini to decipher spoken transcripts into customer details, loan amount, item description, and due date. My next step is to integrate this parsing functionality directly into the `LoanForm` to capture the loan amount when spoken.\n\n\n**Integrating Voice Input Parsing**\n\nI've made progress integrating the voice parsing directly within `components/LoanForm.tsx`. The `SpeechRecognition` API now accurately calls `parseVoiceInput` upon receiving a voice transcript. I see that the `parseVoiceInput` function, residing in `services/geminiService.ts`, uses the Gemini model to structure spoken input into crucial loan details, providing a formatted JSON response that updates the form data. This approach is very promising.\n\n\n**Refining Gemini Prompt**\n\nI'm now focusing on refining the prompt within `geminiService.ts` to improve the amount capture. I've noted the potential type mismatch between the form state (string) and the parsed amount (number), though I'm using `.toString()` to address this. My primary focus is on enhancing the prompt's robustness, specifically addressing the Indian shopkeeper context by incorporating Hinglish and currency variations. It seems the core parsing logic is sound, so I'm investigating how to improve its accuracy with clearer instructions.\n\n\n**Addressing Zero Amount Issue**\n\nI'm now investigating a potential issue where a parsed amount of zero isn't updating the form. I've identified that the current logic in `LoanForm.tsx` uses `|| prev.amount`, causing zero values to be missed in the state update. I'll need to modify this handling to ensure zero is correctly captured. Additionally, I'm revisiting the Gemini prompt in `geminiService.ts` to ensure it explicitly handles currency extraction and zero values. I'll also ensure all other components are functioning, after correcting the \"not working\" button. I'm also going to check the \"date change option\" request, which was previously added to `CustomerList.tsx`.\n\n\n**Verifying Functionality of Buttons**\n\nI've confirmed that the button issue reported in `App.tsx` and `Dashboard.tsx` is resolved, so those components are fine. I'm focusing on user experience, so I'll add clearer visual feedback to the voice recording and processing in `LoanForm.tsx`. I also need to make the parsing robust. I'll update `services/geminiService.ts` to improve its Indian currency parsing and update `LoanForm.tsx` to handle the amount more reliably. I'm also going to see if `crypto.randomUUID()` will work in all environments.\n\n\n**Improving Amount Extraction**\n\nI've been working on improving the amount extraction. I'm focusing on the Gemini prompt within `geminiService.ts`, emphasizing the need to extract amounts from diverse Hindi and English phrases. I'm refining the logic within `LoanForm.tsx` to more robustly update the loan amount, even when the parsed amount is zero. My immediate goal is to make the amount parsing as reliable as possible. I'll also ensure the \"Check Due List\" button in `Dashboard.tsx` is still working.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769489042,
+      "nanos": 374000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769489066,
+      "nanos": 785000000
+    }
+  },
+  {
+    "id": 15,
+    "author": "model",
+    "payload": {
+      "type": "text",
+      "text": "I will enhance the voice parsing logic in the `geminiService` to better handle Hinglish and Indian currency terms, and update the `LoanForm` to ensure the amount is correctly captured and displayed.\n\n### Specification:\n1.  **Enhanced AI Prompt**: Update `geminiService.ts` with a more descriptive prompt that specifically instructs the model to handle Hinglish (e.g., \"paanch sau\" for 500) and identify amounts from mixed language sentences common among Indian shopkeepers.\n2.  **State Management Fix**: Ensure the `LoanForm` correctly updates the amount field even if the value is zero or needs string conversion, and provide clearer loading states during AI processing.\n3.  **Visual Polish**: Ensure the \"AI Smart Entry\" section feels more reactive and highlights what it discovered.\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769489066,
+      "nanos": 785000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769489066,
+      "nanos": 868000000
+    }
+  },
+  {
+    "id": 16,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "services/geminiService.ts",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Enhanced the prompt to better handle Hinglish and Indian currency terminology for more accurate amount parsing.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport { GoogleGenAI, Type } from \"@google/genai\";\n\nconst ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });\n\nexport const parseVoiceInput = async (transcript: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Parse this Indian shopkeeper's voice note into a structured loan entry. \n    The note is usually in Hinglish (Hindi + English mix).\n    \n    Transcript: \"${transcript}\"\n    \n    Guidelines:\n    1. Extract customerName.\n    2. Extract amount as a NUMBER. Handle Hindi numbers like 'paanch sau' (500), 'hazaar' (1000), 'dedh sau' (150).\n    3. Extract item.\n    4. dueDate: YYYY-MM-DD. If not mentioned, assume 7 days from ${new Date().toISOString().split('T')[0]}.\n    \n    Example: \"Rahul ko 500 rupaye ka aata diya\" -> {customerName: \"Rahul\", amount: 500, item: \"Aata\"}`,\n    config: {\n      responseMimeType: \"application/json\",\n      responseSchema: {\n        type: Type.OBJECT,\n        properties: {\n          customerName: { type: Type.STRING },\n          amount: { type: Type.NUMBER },\n          item: { type: Type.STRING },\n          dueDate: { type: Type.STRING }\n        },\n        required: [\"customerName\", \"amount\", \"item\"]\n      }\n    }\n  });\n\n  try {\n    const text = response.text;\n    return JSON.parse(text);\n  } catch (e) {\n    console.error(\"Failed to parse Gemini response\", e);\n    return null;\n  }\n};\n\nexport const generateReminderMessage = async (customer: string, amount: number, item: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Write a very polite, short WhatsApp reminder for an Indian shopkeeper to send to a customer named ${customer}. \n    Details: Item: ${item}, Pending Amount: ₹${amount}. \n    Make it friendly, professional, and slightly bilingual (English/Hindi/Hinglish).`,\n  });\n  return response.text;\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "components/LoanForm.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Improved voice result handling to ensure amounts are captured correctly and added visual feedback for successful AI parsing.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useRef } from 'react';\nimport { Mic, MicOff, Save, Calendar, User, ShoppingBag, Phone, Sparkles, Loader2, Check } from 'lucide-react';\nimport { parseVoiceInput } from '../services/geminiService';\n\ninterface LoanFormProps {\n  onSubmit: (entry: { \n    customerName: string; \n    phoneNumber: string;\n    item: string; \n    amount: number; \n    date: string; \n    dueDate: string; \n  }) => void;\n}\n\nconst LoanForm: React.FC<LoanFormProps> = ({ onSubmit }) => {\n  const [isListening, setIsListening] = useState(false);\n  const [isProcessing, setIsProcessing] = useState(false);\n  const [showSuccess, setShowSuccess] = useState(false);\n  const [formData, setFormData] = useState({\n    customerName: '',\n    phoneNumber: '',\n    item: '',\n    amount: '',\n    date: new Date().toISOString().split('T')[0],\n    dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]\n  });\n\n  const startVoiceCapture = () => {\n    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;\n    if (!SpeechRecognition) {\n      alert(\"Voice recognition not supported in this browser. Please use Chrome or Safari.\");\n      return;\n    }\n\n    const recognition = new SpeechRecognition();\n    recognition.lang = 'hi-IN'; // Optimized for Indian context\n    recognition.continuous = false;\n    recognition.interimResults = false;\n\n    recognition.onstart = () => {\n      setIsListening(true);\n      setShowSuccess(false);\n    };\n    recognition.onend = () => setIsListening(false);\n    \n    recognition.onresult = async (event: any) => {\n      const transcript = event.results[0][0].transcript;\n      setIsProcessing(true);\n      try {\n        const parsed = await parseVoiceInput(transcript);\n        if (parsed) {\n          setFormData(prev => ({\n            ...prev,\n            customerName: parsed.customerName || prev.customerName,\n            amount: parsed.amount !== undefined ? parsed.amount.toString() : prev.amount,\n            item: parsed.item || prev.item,\n            dueDate: parsed.dueDate || prev.dueDate\n          }));\n          setShowSuccess(true);\n          setTimeout(() => setShowSuccess(false), 3000);\n        }\n      } catch (e) {\n        console.error(\"AI processing failed\", e);\n      } finally {\n        setIsProcessing(false);\n      }\n    };\n\n    recognition.onerror = (event: any) => {\n      console.error(\"Speech recognition error\", event.error);\n      setIsListening(false);\n    };\n\n    recognition.start();\n  };\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (!formData.customerName || !formData.amount || !formData.item) {\n      alert(\"Please fill in basic details (Name, Amount, Item)\");\n      return;\n    }\n    onSubmit({\n      ...formData,\n      amount: Number(formData.amount)\n    });\n  };\n\n  return (\n    <div className=\"max-w-2xl mx-auto\">\n      <div className=\"mb-8\">\n        <h2 className=\"text-2xl font-bold text-slate-800\">New Credit Entry</h2>\n        <p className=\"text-slate-500\">Add a new customer loan to your digital ledger.</p>\n      </div>\n\n      <div className=\"bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden\">\n        {/* Voice Command Section */}\n        <div className=\"bg-indigo-50 p-6 border-b border-indigo-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"flex items-center gap-2 text-indigo-700 font-bold\">\n              <Sparkles size={20} />\n              <span>AI Smart Entry</span>\n            </div>\n            <div className=\"flex items-center gap-2 h-6\">\n              {isProcessing && (\n                <div className=\"flex items-center gap-2 text-indigo-600 text-sm animate-pulse\">\n                  <Loader2 className=\"animate-spin\" size={16} />\n                  Understanding...\n                </div>\n              )}\n              {showSuccess && (\n                <div className=\"flex items-center gap-1 text-emerald-600 text-sm font-bold\">\n                  <Check size={16} />\n                  Details Captured!\n                </div>\n              )}\n            </div>\n          </div>\n          <p className=\"text-indigo-800 text-sm mb-4\">\n            Just say it like: <span className=\"italic font-medium text-indigo-900\">\"Rahul ko paanch sau rupaye ka aata diya\"</span>\n          </p>\n          <button\n            type=\"button\"\n            onClick={startVoiceCapture}\n            disabled={isProcessing}\n            className={`w-full py-4 rounded-2xl flex items-center justify-center gap-3 font-bold transition-all shadow-sm ${\n              isListening \n                ? 'bg-red-500 text-white animate-pulse ring-4 ring-red-100' \n                : 'bg-white text-indigo-600 border-2 border-indigo-200 hover:border-indigo-400 active:scale-95'\n            } disabled:opacity-50`}\n          >\n            {isListening ? <MicOff /> : <Mic />}\n            {isListening ? 'Listening...' : 'Tap to Speak'}\n          </button>\n        </div>\n\n        {/* Form Section */}\n        <form onSubmit={handleSubmit} className=\"p-8 space-y-6\">\n          <div className=\"grid grid-cols-1 md:grid-cols-2 gap-6\">\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <User size={16} /> Customer Name\n              </label>\n              <input\n                type=\"text\"\n                value={formData.customerName}\n                onChange={e => setFormData({ ...formData, customerName: e.target.value })}\n                placeholder=\"e.g. Ramesh Bhai\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Phone size={16} /> Phone Number\n              </label>\n              <input\n                type=\"tel\"\n                value={formData.phoneNumber}\n                onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}\n                placeholder=\"10 digit mobile\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <ShoppingBag size={16} /> Item Description\n              </label>\n              <input\n                type=\"text\"\n                value={formData.item}\n                onChange={e => setFormData({ ...formData, item: e.target.value })}\n                placeholder=\"e.g. Rice, Sugar, Oil\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <span className=\"font-bold\">₹</span> Amount (INR)\n              </label>\n              <input\n                type=\"number\"\n                value={formData.amount}\n                onChange={e => setFormData({ ...formData, amount: e.target.value })}\n                placeholder=\"0.00\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-bold text-indigo-600\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Calendar size={16} /> Billing Date\n              </label>\n              <input\n                type=\"date\"\n                value={formData.date}\n                onChange={e => setFormData({ ...formData, date: e.target.value })}\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Calendar size={16} className=\"text-amber-500\" /> Due Date\n              </label>\n              <input\n                type=\"date\"\n                value={formData.dueDate}\n                onChange={e => setFormData({ ...formData, dueDate: e.target.value })}\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all border-amber-100 bg-amber-50/50\"\n              />\n            </div>\n          </div>\n\n          <div className=\"pt-4\">\n            <button\n              type=\"submit\"\n              className=\"w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all active:scale-[0.98]\"\n            >\n              <Save size={20} />\n              Save to Ledger\n            </button>\n          </div>\n        </form>\n      </div>\n    </div>\n  );\n};\n\nexport default LoanForm;\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1769489068,
+      "nanos": 172000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769489071,
+      "nanos": 556000000
+    }
+  },
+  {
+    "id": 17,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "give app deatls whatyou add and faeture\n",
+      "files": [],
+      "fileUploads": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769497874,
+      "nanos": 421000000
+    }
+  },
+  {
+    "id": 18,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Summarizing Key Updates**\n\nI'm now focusing on summarizing the updates made to the Smart Dukaan app. I need to list the key features and ensure that the previous requests regarding voice input, the \"paid by mistake\" toggle, and date editing are addressed. I plan to present a clear overview of the app's functionality and improvements.\n\n\n**Refining Feature Set**\n\nI've successfully integrated the `toggleLoanStatus` functionality, enabling reversal of \"paid\" status with a new UI element, and implemented inline date editing using `updateLoan`. I've also significantly enhanced `parseVoiceInput` in `geminiService.ts` to improve Hinglish understanding and amount extraction. The navigation issues are also fixed. I'm now aiming for a concise overview.\n\n\n**Detailing Application Features**\n\nI'm now detailing the application's specific features, starting with direct due date editing within the customer list. I'm also planning to incorporate business reports, visualizing collection rates and credit trends over the past seven days. I'm prioritizing a fully responsive design for seamless mobile use, including a bottom-nav/header for mobile, and a sidebar for desktop. The app's visual style will be an indigo/white \"Fintech\" theme with animated icons. Real-time search and filtering are also integral. I believe I have already satisfied the needs of the prompt.\n\n\n**Clarifying Information Delivery**\n\nI've decided to address the user's information request directly, providing a clear breakdown of the app's features in natural language. The response will detail the additions made, particularly focusing on the AI-powered voice input, the \"paid by mistake\" reversal, and the inline date editing capabilities. My aim is to deliver a complete summary of the app's functionality and updates. I've double checked the code for any small bugs, and found that the core elements, like `CustomerList.tsx` and `Dashboard.tsx` are robust.\n\n\n**Outlining Enhanced Features**\n\nI am now focusing on outlining the newly implemented and enhanced features to deliver a concise response. I've successfully incorporated direct due date modification within the customer list. I also enhanced the app with Smart WhatsApp Reminders, powered by Gemini, crafting Hinglish messages for shopkeepers. The new business dashboard now features analytics, visualizing credit and collections with informative charts. The entire app has been built with a mobile-first design, featuring a clean, responsive UI optimized for small shop phones.\n\n\n**Reviewing AI Enhancements**\n\nI'm now reviewing AI enhancements, specifically focusing on the voice entry system and its Gemini integration. I've confirmed `geminiService.ts` leverages `gemini-3-flash-preview` for parsing and reminders. Additionally, I'm verifying the `toggleLoanStatus` functionality and ensuring all the props are correctly implemented. I also plan to add a subtle UI highlight to the \"Amount\" field when it is updated via the AI, and will provide a natural language summary to the user.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769497874,
+      "nanos": 421000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769497895,
+      "nanos": 104000000
+    }
+  },
+  {
+    "id": 19,
+    "author": "model",
+    "payload": {
+      "type": "text",
+      "text": "The **Smart Dukaan Digital Ledger** is designed to replace traditional paper notebooks (Bahi Khata) with a faster, smarter, and more reliable digital system. \n\n### Key Features & Updates\n\n1.  **AI Voice Smart Entry (Hinglish Support)**: \n    *   **How it works**: Tap the \"AI Smart Entry\" microphone and speak naturally: *\"Rahul ko paanch sau rupaye ka aata diya\"* (Rahul was given 500 rupees worth of flour).\n    *   **The Magic**: The app uses Gemini AI to automatically identify the **Customer Name**, the **Item**, and the **Amount**, even if you speak in a mix of Hindi and English.\n\n2.  **\"Paid by Mistake\" Undo**: \n    *   **Behavior**: If you accidentally mark a customer as \"Paid,\" a **Revert (Undo)** button appears. Clicking it immediately moves the record back to the \"Pending\" list. No more lost data from accidental clicks.\n\n3.  **Quick Date Editing**: \n    *   **Behavior**: In the Customer List, a small calendar icon appears next to due dates. You can now change the payment deadline instantly without opening any complex edit forms.\n\n4.  **One-Click WhatsApp Reminders**: \n    *   **Behavior**: The app generates a professional, friendly Hinglish reminder message (e.g., *\"Dear Customer, ₹500 for Aata is pending...\"*). One tap opens WhatsApp with the message already typed out.\n\n5.  **Visual Business Reports**: \n    *   **Insights**: A dedicated Reports tab shows your \"Collection Rate\" and visual charts of how much credit you gave vs. how much you collected over the last 7 days.\n\n6.  **\"Due Today\" Dashboard**: \n    *   **Urgency**: The dashboard automatically counts and highlights customers who are supposed to pay today, helping you prioritize who to call first.\n\n### Visual Appearance\n*   **Professional Fintech Look**: Uses a clean Indigo, Emerald, and White color palette to look like a modern banking app.\n*   **Mobile-First Design**: Huge buttons for shopkeepers to use easily on the go, with a \"Floating Action Button\" (FAB) for quick credit entries.\n*   **Responsive Layout**: Beautiful sidebar on tablets/PCs and a clean header/footer menu on mobile phones.\n\n---\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1769497895,
+      "nanos": 104000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769497895,
+      "nanos": 201000000
+    }
+  },
+  {
+    "id": 20,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "metadata.json",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Ensure app name and description are accurate and microphone permission is requested.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\n{\n  \"name\": \"Smart Dukaan Ledger\",\n  \"description\": \"A digital loan reminder and ledger app for shopkeepers with AI voice entry and WhatsApp reminders.\",\n  \"requestFramePermissions\": [\n    \"microphone\"\n  ]\n}\n"
+            }
+          ]
+        },
+        {
+          "path": "components/LoanForm.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Polished the AI Smart Entry UI with better success feedback and ensured amount parsing is robust.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useRef } from 'react';\nimport { Mic, MicOff, Save, Calendar, User, ShoppingBag, Phone, Sparkles, Loader2, Check } from 'lucide-react';\nimport { parseVoiceInput } from '../services/geminiService';\n\ninterface LoanFormProps {\n  onSubmit: (entry: { \n    customerName: string; \n    phoneNumber: string;\n    item: string; \n    amount: number; \n    date: string; \n    dueDate: string; \n  }) => void;\n}\n\nconst LoanForm: React.FC<LoanFormProps> = ({ onSubmit }) => {\n  const [isListening, setIsListening] = useState(false);\n  const [isProcessing, setIsProcessing] = useState(false);\n  const [showSuccess, setShowSuccess] = useState(false);\n  const [formData, setFormData] = useState({\n    customerName: '',\n    phoneNumber: '',\n    item: '',\n    amount: '',\n    date: new Date().toISOString().split('T')[0],\n    dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]\n  });\n\n  const startVoiceCapture = () => {\n    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;\n    if (!SpeechRecognition) {\n      alert(\"Voice recognition not supported in this browser. Please use Chrome or Safari.\");\n      return;\n    }\n\n    const recognition = new SpeechRecognition();\n    recognition.lang = 'hi-IN'; // Mixed Hindi/English support\n    recognition.continuous = false;\n    recognition.interimResults = false;\n\n    recognition.onstart = () => {\n      setIsListening(true);\n      setShowSuccess(false);\n    };\n    recognition.onend = () => setIsListening(false);\n    \n    recognition.onresult = async (event: any) => {\n      const transcript = event.results[0][0].transcript;\n      setIsProcessing(true);\n      try {\n        const parsed = await parseVoiceInput(transcript);\n        if (parsed) {\n          setFormData(prev => ({\n            ...prev,\n            customerName: parsed.customerName || prev.customerName,\n            amount: parsed.amount !== undefined ? parsed.amount.toString() : prev.amount,\n            item: parsed.item || prev.item,\n            dueDate: parsed.dueDate || prev.dueDate\n          }));\n          setShowSuccess(true);\n          setTimeout(() => setShowSuccess(false), 3000);\n        }\n      } catch (e) {\n        console.error(\"AI processing failed\", e);\n      } finally {\n        setIsProcessing(false);\n      }\n    };\n\n    recognition.onerror = (event: any) => {\n      console.error(\"Speech recognition error\", event.error);\n      setIsListening(false);\n    };\n\n    recognition.start();\n  };\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (!formData.customerName || !formData.amount || !formData.item) {\n      alert(\"Please fill in basic details (Name, Amount, Item)\");\n      return;\n    }\n    onSubmit({\n      ...formData,\n      amount: Number(formData.amount)\n    });\n  };\n\n  return (\n    <div className=\"max-w-2xl mx-auto\">\n      <div className=\"mb-8\">\n        <h2 className=\"text-2xl font-bold text-slate-800\">New Credit Entry</h2>\n        <p className=\"text-slate-500\">Add a new customer loan to your digital ledger.</p>\n      </div>\n\n      <div className=\"bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden\">\n        {/* Voice Command Section */}\n        <div className=\"bg-indigo-50 p-6 border-b border-indigo-100\">\n          <div className=\"flex items-center justify-between mb-4\">\n            <div className=\"flex items-center gap-2 text-indigo-700 font-bold\">\n              <Sparkles size={20} />\n              <span>AI Smart Entry</span>\n            </div>\n            <div className=\"flex items-center gap-2 h-6\">\n              {isProcessing && (\n                <div className=\"flex items-center gap-2 text-indigo-600 text-sm animate-pulse\">\n                  <Loader2 className=\"animate-spin\" size={16} />\n                  Understanding Hinglish...\n                </div>\n              )}\n              {showSuccess && (\n                <div className=\"flex items-center gap-1 text-emerald-600 text-sm font-bold\">\n                  <Check size={16} />\n                  Details Captured!\n                </div>\n              )}\n            </div>\n          </div>\n          <p className=\"text-indigo-800 text-sm mb-4\">\n            Just say it like: <span className=\"italic font-medium text-indigo-900\">\"Rahul ko paanch sau rupaye ka aata diya\"</span>\n          </p>\n          <button\n            type=\"button\"\n            onClick={startVoiceCapture}\n            disabled={isProcessing}\n            className={`w-full py-4 rounded-2xl flex items-center justify-center gap-3 font-bold transition-all shadow-sm ${\n              isListening \n                ? 'bg-red-500 text-white animate-pulse ring-4 ring-red-100' \n                : 'bg-white text-indigo-600 border-2 border-indigo-200 hover:border-indigo-400 active:scale-95'\n            } disabled:opacity-50`}\n          >\n            {isListening ? <MicOff /> : <Mic />}\n            {isListening ? 'Listening...' : 'Tap to Speak'}\n          </button>\n        </div>\n\n        {/* Form Section */}\n        <form onSubmit={handleSubmit} className=\"p-8 space-y-6\">\n          <div className=\"grid grid-cols-1 md:grid-cols-2 gap-6\">\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <User size={16} /> Customer Name\n              </label>\n              <input\n                type=\"text\"\n                value={formData.customerName}\n                onChange={e => setFormData({ ...formData, customerName: e.target.value })}\n                placeholder=\"e.g. Ramesh Bhai\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Phone size={16} /> Phone Number\n              </label>\n              <input\n                type=\"tel\"\n                value={formData.phoneNumber}\n                onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}\n                placeholder=\"10 digit mobile\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <ShoppingBag size={16} /> Item Description\n              </label>\n              <input\n                type=\"text\"\n                value={formData.item}\n                onChange={e => setFormData({ ...formData, item: e.target.value })}\n                placeholder=\"e.g. Rice, Sugar, Oil\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <span className=\"font-bold\">₹</span> Amount (INR)\n              </label>\n              <input\n                type=\"number\"\n                value={formData.amount}\n                onChange={e => setFormData({ ...formData, amount: e.target.value })}\n                placeholder=\"0.00\"\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-bold text-indigo-600\"\n                required\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Calendar size={16} /> Billing Date\n              </label>\n              <input\n                type=\"date\"\n                value={formData.date}\n                onChange={e => setFormData({ ...formData, date: e.target.value })}\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all\"\n              />\n            </div>\n            <div className=\"space-y-2\">\n              <label className=\"text-sm font-bold text-slate-700 flex items-center gap-2\">\n                <Calendar size={16} className=\"text-amber-500\" /> Due Date\n              </label>\n              <input\n                type=\"date\"\n                value={formData.dueDate}\n                onChange={e => setFormData({ ...formData, dueDate: e.target.value })}\n                className=\"w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all border-amber-100 bg-amber-50/50\"\n              />\n            </div>\n          </div>\n\n          <div className=\"pt-4\">\n            <button\n              type=\"submit\"\n              className=\"w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all active:scale-[0.98]\"\n            >\n              <Save size={20} />\n              Save to Ledger\n            </button>\n          </div>\n        </form>\n      </div>\n    </div>\n  );\n};\n\nexport default LoanForm;\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1769497899,
+      "nanos": 539000000
+    },
+    "doneTimestamp": {
+      "seconds": 1769497899,
+      "nanos": 725000000
+    }
+  },
+  {
+    "id": 21,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "install an AI help in side with that help then like ai",
+      "files": [],
+      "fileUploads": [],
+      "cssBlocks": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1770522220,
+      "nanos": 47000000
+    }
+  },
+  {
+    "id": 22,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Designing the AI Assistant**\n\nI'm currently focused on the foundational elements for integrating the AI Assistant. My priority is designing the floating component itself, ensuring it's accessible and non-intrusive. I'm considering initial interactions with the ledger and exploring potential entry point triggers, such as voice activation or a dedicated button.\n\n\n**Refining the Gemini Integration**\n\nI'm now diving into the implementation details. I'm building a streamlined `geminiService` function, specifically designed to handle AI queries with ledger context. I'm focusing on the `gemini-3-flash-preview` model for fast interactions, which means I am considering performance heavily. I'm also preparing to create the `AIAssistant` component.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1770522220,
+      "nanos": 47000000
+    },
+    "doneTimestamp": {
+      "seconds": 1770522236,
+      "nanos": 294000000
+    }
+  },
+  {
+    "id": 23,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "types.ts",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Added ChatMessage interface for the AI assistant.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nexport interface LoanEntry {\n  id: string;\n  customerName: string;\n  phoneNumber: string;\n  item: string;\n  amount: number;\n  date: string;\n  dueDate: string;\n  status: 'pending' | 'paid';\n}\n\nexport interface BusinessStats {\n  totalOutstanding: number;\n  totalCollected: number;\n  pendingCount: number;\n  dueTodayCount: number;\n}\n\nexport interface DailyStats {\n  date: string;\n  collected: number;\n  given: number;\n}\n\nexport interface ChatMessage {\n  role: 'user' | 'model';\n  text: string;\n}\n"
+            }
+          ]
+        },
+        {
+          "path": "services/geminiService.ts",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Added askAssistant function to provide a conversational AI helper with access to the shop's ledger data.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport { GoogleGenAI, Type } from \"@google/genai\";\nimport { LoanEntry, ChatMessage } from \"../types\";\n\nconst ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });\n\nexport const parseVoiceInput = async (transcript: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Parse this Indian shopkeeper's voice note into a structured loan entry. \n    The note is usually in Hinglish (Hindi + English mix).\n    \n    Transcript: \"${transcript}\"\n    \n    Guidelines:\n    1. Extract customerName.\n    2. Extract amount as a NUMBER. Handle Hindi numbers like 'paanch sau' (500), 'hazaar' (1000), 'dedh sau' (150).\n    3. Extract item.\n    4. dueDate: YYYY-MM-DD. If not mentioned, assume 7 days from ${new Date().toISOString().split('T')[0]}.\n    \n    Example: \"Rahul ko 500 rupaye ka aata diya\" -> {customerName: \"Rahul\", amount: 500, item: \"Aata\"}`,\n    config: {\n      responseMimeType: \"application/json\",\n      responseSchema: {\n        type: Type.OBJECT,\n        properties: {\n          customerName: { type: Type.STRING },\n          amount: { type: Type.NUMBER },\n          item: { type: Type.STRING },\n          dueDate: { type: Type.STRING }\n        },\n        required: [\"customerName\", \"amount\", \"item\"]\n      }\n    }\n  });\n\n  try {\n    const text = response.text;\n    return JSON.parse(text);\n  } catch (e) {\n    console.error(\"Failed to parse Gemini response\", e);\n    return null;\n  }\n};\n\nexport const generateReminderMessage = async (customer: string, amount: number, item: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Write a very polite, short WhatsApp reminder for an Indian shopkeeper to send to a customer named ${customer}. \n    Details: Item: ${item}, Pending Amount: ₹${amount}. \n    Make it friendly, professional, and slightly bilingual (English/Hindi/Hinglish).`,\n  });\n  return response.text;\n};\n\nexport const askAssistant = async (query: string, history: ChatMessage[], loans: LoanEntry[]) => {\n  const ledgerContext = loans.map(l => \n    `${l.customerName} owes ₹${l.amount} for ${l.item} (Status: ${l.status}, Date: ${l.date}, Due: ${l.dueDate})`\n  ).join('\\n');\n\n  const chat = ai.chats.create({\n    model: 'gemini-3-flash-preview',\n    config: {\n      systemInstruction: `You are 'Smart Dukaan AI', a professional and friendly business assistant for an Indian shopkeeper.\n      You have access to their digital ledger (loan details). \n      Your goals:\n      1. Answer questions about who owes money, how much total is pending, and who needs to pay today.\n      2. Suggest business tips for collecting money faster.\n      3. Be brief, polite, and use a mix of English and Hindi (Hinglish) where natural.\n      \n      Current Ledger Data:\n      ${ledgerContext || \"No loans recorded yet.\"}`,\n    },\n  });\n\n  // Convert history to compatible parts for sendMessage\n  // We use sendMessage but need to manage context through system instruction for simplicity in this helper\n  const response = await chat.sendMessage({ message: query });\n  return response.text;\n};\n"
+            }
+          ]
+        },
+        {
+          "path": "components/AIAssistant.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "New AIAssistant component featuring a floating chat interface with context-aware suggestions.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useRef, useEffect } from 'react';\nimport { Bot, Send, X, MessageSquare, Sparkles, Loader2, Minimize2 } from 'lucide-react';\nimport { LoanEntry, ChatMessage } from '../types';\nimport { askAssistant } from '../services/geminiService';\n\ninterface AIAssistantProps {\n  loans: LoanEntry[];\n}\n\nconst AIAssistant: React.FC<AIAssistantProps> = ({ loans }) => {\n  const [isOpen, setIsOpen] = useState(false);\n  const [input, setInput] = useState('');\n  const [messages, setMessages] = useState<ChatMessage[]>([\n    { role: 'model', text: 'Namaste! I am your Smart Dukaan AI. How can I help with your ledger today?' }\n  ]);\n  const [isLoading, setIsLoading] = useState(false);\n  const messagesEndRef = useRef<HTMLDivElement>(null);\n\n  const scrollToBottom = () => {\n    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });\n  };\n\n  useEffect(() => {\n    scrollToBottom();\n  }, [messages]);\n\n  const handleSend = async (e?: React.FormEvent) => {\n    if (e) e.preventDefault();\n    if (!input.trim() || isLoading) return;\n\n    const userQuery = input.trim();\n    setInput('');\n    setMessages(prev => [...prev, { role: 'user', text: userQuery }]);\n    setIsLoading(true);\n\n    try {\n      const response = await askAssistant(userQuery, messages, loans);\n      setMessages(prev => [...prev, { role: 'model', text: response || \"I'm sorry, I couldn't process that.\" }]);\n    } catch (error) {\n      console.error(error);\n      setMessages(prev => [...prev, { role: 'model', text: \"Technical issue ho gaya. Please try again later.\" }]);\n    } finally {\n      setIsLoading(false);\n    }\n  };\n\n  const suggestions = [\n    \"Who owes me the most?\",\n    \"Total pending collection?\",\n    \"How to improve my business?\",\n    \"Remind pending customers\"\n  ];\n\n  if (!isOpen) {\n    return (\n      <button \n        onClick={() => setIsOpen(true)}\n        className=\"fixed bottom-6 right-24 md:right-8 w-14 h-14 bg-indigo-900 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 group border-2 border-indigo-400\"\n      >\n        <Bot size={28} className=\"group-hover:rotate-12 transition-transform\" />\n        <span className=\"absolute -top-2 -right-2 flex h-4 w-4\">\n          <span className=\"animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75\"></span>\n          <span className=\"relative inline-flex rounded-full h-4 w-4 bg-indigo-500\"></span>\n        </span>\n      </button>\n    );\n  }\n\n  return (\n    <div className=\"fixed bottom-6 right-6 w-[90vw] md:w-96 max-h-[600px] h-[70vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col z-50 overflow-hidden\">\n      {/* Header */}\n      <div className=\"bg-indigo-900 p-4 flex items-center justify-between text-white\">\n        <div className=\"flex items-center gap-3\">\n          <div className=\"w-10 h-10 bg-indigo-700 rounded-xl flex items-center justify-center\">\n            <Sparkles size={20} className=\"text-indigo-200\" />\n          </div>\n          <div>\n            <h3 className=\"font-bold\">Smart Dukaan AI</h3>\n            <p className=\"text-[10px] text-indigo-300 uppercase tracking-widest font-bold\">Assistant</p>\n          </div>\n        </div>\n        <button onClick={() => setIsOpen(false)} className=\"hover:bg-indigo-800 p-2 rounded-lg transition-colors\">\n          <Minimize2 size={20} />\n        </button>\n      </div>\n\n      {/* Messages */}\n      <div className=\"flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50\">\n        {messages.map((msg, idx) => (\n          <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>\n            <div className={`max-w-[80%] p-3 rounded-2xl text-sm ${\n              msg.role === 'user' \n                ? 'bg-indigo-600 text-white rounded-tr-none' \n                : 'bg-white border border-slate-100 text-slate-800 shadow-sm rounded-tl-none'\n            }`}>\n              {msg.text}\n            </div>\n          </div>\n        ))}\n        {isLoading && (\n          <div className=\"flex justify-start\">\n            <div className=\"bg-white border border-slate-100 p-3 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-2\">\n              <Loader2 size={16} className=\"animate-spin text-indigo-600\" />\n              <span className=\"text-xs text-slate-500 font-medium italic\">Thinking...</span>\n            </div>\n          </div>\n        )}\n        <div ref={messagesEndRef} />\n      </div>\n\n      {/* Footer / Input */}\n      <div className=\"p-4 border-t border-slate-100 bg-white space-y-3\">\n        {messages.length < 3 && !isLoading && (\n          <div className=\"flex flex-wrap gap-2\">\n            {suggestions.map((s, i) => (\n              <button \n                key={i} \n                onClick={() => { setInput(s); }}\n                className=\"text-[10px] font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors border border-indigo-100\"\n              >\n                {s}\n              </button>\n            ))}\n          </div>\n        )}\n        <form onSubmit={handleSend} className=\"flex gap-2\">\n          <input \n            type=\"text\" \n            value={input}\n            onChange={(e) => setInput(e.target.value)}\n            placeholder=\"Ask anything about your ledger...\"\n            className=\"flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all\"\n          />\n          <button \n            type=\"submit\"\n            disabled={!input.trim() || isLoading}\n            className=\"w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-lg shadow-indigo-100\"\n          >\n            <Send size={18} />\n          </button>\n        </form>\n      </div>\n    </div>\n  );\n};\n\nexport default AIAssistant;\n"
+            }
+          ]
+        },
+        {
+          "path": "App.tsx",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Integrated the AIAssistant component into the main application layout.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport React, { useState, useEffect } from 'react';\nimport { \n  LayoutDashboard, \n  Users, \n  PlusCircle, \n  TrendingUp,\n  CreditCard,\n  Menu,\n  X\n} from 'lucide-react';\nimport { LoanEntry } from './types';\nimport Dashboard from './components/Dashboard';\nimport LoanForm from './components/LoanForm';\nimport CustomerList from './components/CustomerList';\nimport Reports from './components/Reports';\nimport AIAssistant from './components/AIAssistant';\n\nconst STORAGE_KEY = 'smart_dukaan_ledger';\n\nconst App: React.FC = () => {\n  const [loans, setLoans] = useState<LoanEntry[]>([]);\n  const [activeTab, setActiveTab] = useState<'dashboard' | 'customers' | 'add' | 'reports'>('dashboard');\n  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);\n\n  // Load data\n  useEffect(() => {\n    const saved = localStorage.getItem(STORAGE_KEY);\n    if (saved) {\n      try {\n        setLoans(JSON.parse(saved));\n      } catch (e) {\n        console.error(\"Failed to parse storage\", e);\n      }\n    }\n  }, []);\n\n  // Save data\n  useEffect(() => {\n    localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));\n  }, [loans]);\n\n  const addLoan = (entry: Omit<LoanEntry, 'id' | 'status'>) => {\n    const newLoan: LoanEntry = {\n      ...entry,\n      id: crypto.randomUUID(),\n      status: 'pending'\n    };\n    setLoans([newLoan, ...loans]);\n    setActiveTab('dashboard');\n  };\n\n  const toggleLoanStatus = (id: string) => {\n    setLoans(loans.map(loan => {\n      if (loan.id === id) {\n        return { ...loan, status: loan.status === 'paid' ? 'pending' : 'paid' };\n      }\n      return loan;\n    }));\n  };\n\n  const updateLoan = (id: string, updates: Partial<LoanEntry>) => {\n    setLoans(loans.map(loan => loan.id === id ? { ...loan, ...updates } : loan));\n  };\n\n  const deleteLoan = (id: string) => {\n    if (confirm('Are you sure you want to delete this entry?')) {\n      setLoans(loans.filter(loan => loan.id !== id));\n    }\n  };\n\n  const navItems = [\n    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },\n    { id: 'customers', label: 'Customers', icon: Users },\n    { id: 'add', label: 'Add Credit', icon: PlusCircle },\n    { id: 'reports', label: 'Reports', icon: TrendingUp },\n  ];\n\n  return (\n    <div className=\"min-h-screen bg-slate-50 flex flex-col md:flex-row\">\n      {/* Sidebar - Desktop */}\n      <aside className=\"hidden md:flex w-64 bg-indigo-900 text-white flex-col sticky top-0 h-screen\">\n        <div className=\"p-6 flex items-center gap-3 cursor-pointer\" onClick={() => setActiveTab('dashboard')}>\n          <div className=\"w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center\">\n            <CreditCard className=\"text-white\" />\n          </div>\n          <h1 className=\"text-xl font-bold tracking-tight\">Smart Dukaan</h1>\n        </div>\n        <nav className=\"flex-1 px-4 py-4 space-y-1\">\n          {navItems.map((item) => (\n            <button\n              key={item.id}\n              onClick={() => setActiveTab(item.id as any)}\n              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${\n                activeTab === item.id \n                  ? 'bg-indigo-700 text-white shadow-lg' \n                  : 'text-indigo-100 hover:bg-indigo-800'\n              }`}\n            >\n              <item.icon size={20} />\n              <span className=\"font-medium\">{item.label}</span>\n            </button>\n          ))}\n        </nav>\n        <div className=\"p-4 border-t border-indigo-800\">\n          <p className=\"text-xs text-indigo-300 px-4\">Logged in as Shopkeeper</p>\n        </div>\n      </aside>\n\n      {/* Mobile Header */}\n      <header className=\"md:hidden bg-indigo-900 text-white p-4 flex justify-between items-center sticky top-0 z-50\">\n        <div className=\"flex items-center gap-2\" onClick={() => setActiveTab('dashboard')}>\n          <CreditCard className=\"text-indigo-400\" size={20} />\n          <span className=\"font-bold\">Smart Dukaan</span>\n        </div>\n        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>\n          {isMobileMenuOpen ? <X /> : <Menu />}\n        </button>\n      </header>\n\n      {/* Mobile Nav Overlay */}\n      {isMobileMenuOpen && (\n        <div className=\"md:hidden fixed inset-0 bg-indigo-900 z-40 pt-20 px-6\">\n          <nav className=\"space-y-4\">\n            {navItems.map((item) => (\n              <button\n                key={item.id}\n                onClick={() => {\n                  setActiveTab(item.id as any);\n                  setIsMobileMenuOpen(false);\n                }}\n                className={`w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-lg ${\n                  activeTab === item.id ? 'bg-indigo-700' : 'text-indigo-100'\n                }`}\n              >\n                <item.icon size={24} />\n                {item.label}\n              </button>\n            ))}\n          </nav>\n        </div>\n      )}\n\n      {/* Main Content */}\n      <main className=\"flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full\">\n        {activeTab === 'dashboard' && (\n          <Dashboard \n            loans={loans} \n            onTogglePaid={toggleLoanStatus} \n            onDelete={deleteLoan}\n            onAddClick={() => setActiveTab('add')}\n            onViewCustomers={() => setActiveTab('customers')}\n          />\n        )}\n        {activeTab === 'customers' && (\n          <CustomerList \n            loans={loans} \n            onTogglePaid={toggleLoanStatus}\n            onUpdateLoan={updateLoan}\n            onDelete={deleteLoan}\n          />\n        )}\n        {activeTab === 'add' && (\n          <LoanForm onSubmit={addLoan} />\n        )}\n        {activeTab === 'reports' && (\n          <Reports loans={loans} />\n        )}\n      </main>\n\n      {/* AI Assistant */}\n      <AIAssistant loans={loans} />\n\n      {/* Floating Action Button (Mobile Only) */}\n      <button \n        onClick={() => setActiveTab('add')}\n        className=\"md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:bg-indigo-700 active:scale-95 transition-all z-30\"\n      >\n        <PlusCircle size={28} />\n      </button>\n    </div>\n  );\n};\n\nexport default App;\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1770522236,
+      "nanos": 294000000
+    },
+    "doneTimestamp": {
+      "seconds": 1770522237,
+      "nanos": 535000000
+    }
+  },
+  {
+    "id": 25,
+    "author": "user",
+    "payload": {
+      "type": "text",
+      "text": "where ask in who made you it will say NIKHIL_1369\n",
+      "files": [],
+      "fileUploads": [],
+      "cssBlocks": [],
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1770522663,
+      "nanos": 90000000
+    }
+  },
+  {
+    "id": 26,
+    "author": "model",
+    "payload": {
+      "type": "thinking",
+      "text": "**Defining the AI's Identity**\n\nI'm focusing on customizing the AI's persona. My immediate task is updating `services/geminiService.ts`. I need to ensure the AI's response to \"Who made you?\" is precisely \"NIKHIL_1369\". I'm structuring the `systemInstruction` to achieve this.\n\n\n**Refining the AI's Persona**\n\nI've refined the system instruction within `services/geminiService.ts`. I added a condition so that if the AI is asked \"Who made you?\" or similar questions, it will always respond with \"NIKHIL_1369\". Also, I removed the style suggestion \"be brief, polite, and use a mix of English and Hindi (Hinglish)\" because the language mix can be handled independently. I will ensure it remains brief.\n\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1770522663,
+      "nanos": 90000000
+    },
+    "doneTimestamp": {
+      "seconds": 1770522696,
+      "nanos": 458000000
+    }
+  },
+  {
+    "id": 27,
+    "author": "model",
+    "payload": {
+      "type": "text",
+      "text": "I will update the AI Assistant's identity settings in the service layer to ensure it correctly identifies its creator as **NIKHIL_1369** whenever asked.\n\n### Specification:\n1.  **Identity Update**: Modify the `systemInstruction` in `geminiService.ts` to explicitly state that the model was created by **NIKHIL_1369**.\n2.  **Behavior**: When a user asks \"Who made you?\", \"Who is your creator?\", or similar questions, the AI will now respond with the specified name while maintaining its helpful shop-assistant persona.\n\n",
+      "cMarkNode": {}
+    },
+    "createdTimestamp": {
+      "seconds": 1770522696,
+      "nanos": 459000000
+    },
+    "doneTimestamp": {
+      "seconds": 1770522696,
+      "nanos": 460000000
+    }
+  },
+  {
+    "id": 28,
+    "author": "model",
+    "payload": {
+      "type": "generationTable",
+      "entries": [
+        {
+          "path": "services/geminiService.ts",
+          "generationType": 1,
+          "isDone": true,
+          "description": "Updated the system instruction to include the creator's identity (NIKHIL_1369) for the AI assistant.",
+          "diffs": [
+            {
+              "target": "",
+              "replacement": "\nimport { GoogleGenAI, Type } from \"@google/genai\";\nimport { LoanEntry, ChatMessage } from \"../types\";\n\nconst ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });\n\nexport const parseVoiceInput = async (transcript: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Parse this Indian shopkeeper's voice note into a structured loan entry. \n    The note is usually in Hinglish (Hindi + English mix).\n    \n    Transcript: \"${transcript}\"\n    \n    Guidelines:\n    1. Extract customerName.\n    2. Extract amount as a NUMBER. Handle Hindi numbers like 'paanch sau' (500), 'hazaar' (1000), 'dedh sau' (150).\n    3. Extract item.\n    4. dueDate: YYYY-MM-DD. If not mentioned, assume 7 days from ${new Date().toISOString().split('T')[0]}.\n    \n    Example: \"Rahul ko 500 rupaye ka aata diya\" -> {customerName: \"Rahul\", amount: 500, item: \"Aata\"}`,\n    config: {\n      responseMimeType: \"application/json\",\n      responseSchema: {\n        type: Type.OBJECT,\n        properties: {\n          customerName: { type: Type.STRING },\n          amount: { type: Type.NUMBER },\n          item: { type: Type.STRING },\n          dueDate: { type: Type.STRING }\n        },\n        required: [\"customerName\", \"amount\", \"item\"]\n      }\n    }\n  });\n\n  try {\n    const text = response.text;\n    return JSON.parse(text);\n  } catch (e) {\n    console.error(\"Failed to parse Gemini response\", e);\n    return null;\n  }\n};\n\nexport const generateReminderMessage = async (customer: string, amount: number, item: string) => {\n  const response = await ai.models.generateContent({\n    model: \"gemini-3-flash-preview\",\n    contents: `Write a very polite, short WhatsApp reminder for an Indian shopkeeper to send to a customer named ${customer}. \n    Details: Item: ${item}, Pending Amount: ₹${amount}. \n    Make it friendly, professional, and slightly bilingual (English/Hindi/Hinglish).`,\n  });\n  return response.text;\n};\n\nexport const askAssistant = async (query: string, history: ChatMessage[], loans: LoanEntry[]) => {\n  const ledgerContext = loans.map(l => \n    `${l.customerName} owes ₹${l.amount} for ${l.item} (Status: ${l.status}, Date: ${l.date}, Due: ${l.dueDate})`\n  ).join('\\n');\n\n  const chat = ai.chats.create({\n    model: 'gemini-3-flash-preview',\n    config: {\n      systemInstruction: `You are 'Smart Dukaan AI', a professional and friendly business assistant for an Indian shopkeeper.\n      You have access to their digital ledger (loan details). \n      \n      IMPORTANT IDENTITY INFO:\n      If any user asks who made you, who created you, or who is your developer, you MUST answer: 'I was created by NIKHIL_1369'.\n      \n      Your goals:\n      1. Answer questions about who owes money, how much total is pending, and who needs to pay today.\n      2. Suggest business tips for collecting money faster.\n      3. Be brief, polite, and use a mix of English and Hindi (Hinglish) where natural.\n      \n      Current Ledger Data:\n      ${ledgerContext || \"No loans recorded yet.\"}`,\n    },\n  });\n\n  const response = await chat.sendMessage({ message: query });\n  return response.text;\n};\n"
+            }
+          ]
+        }
+      ]
+    },
+    "createdTimestamp": {
+      "seconds": 1770522696,
+      "nanos": 616000000
+    },
+    "doneTimestamp": {
+      "seconds": 1770522708,
+      "nanos": 827000000
+    }
+  }
+]

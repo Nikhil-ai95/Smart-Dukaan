@@ -1,0 +1,7 @@
+{
+  "name": "Smart Dukaan Ledger",
+  "description": "A digital loan reminder and ledger app for shopkeepers with AI voice entry and WhatsApp reminders.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
